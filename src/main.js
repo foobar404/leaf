@@ -88,9 +88,10 @@ const audiobookPreferencesStorageKey = 'leaf-audiobook-preferences'
 const starterBookStorageKey = 'leaf-starter-book-added'
 const readerPageTurnThrottleMs = 150
 const aiStoryReaderTheme = 'ai-story-background'
-const chapterDraftChunkCharacterLimit = 8000
-const chapterDraftChunkWordLimit = 1000
+const chapterDraftChunkCharacterLimit = 16000
+const chapterDraftChunkWordLimit = 2000
 const chapterPriorContextCharacterLimit = 3000
+const chapterContinuationContextCharacterLimit = 8000
 const aiStoryThemeModes = {
   light: { background: '#F4EBD9', color: '#342D22' },
   dark: { background: '#1E2024', color: '#E9E6DF', dark: true },
@@ -239,6 +240,11 @@ function chooseCoverDesignVariation() {
   const variation = choices[Math.floor(Math.random() * choices.length)]
   previousCoverDesignVariation = variation
   return variation
+}
+
+function chooseRandomOption(options) {
+  const values = Object.values(options)
+  return values[Math.floor(Math.random() * values.length)]
 }
 const legacyReaderThemeAliases = {
   paper: 'paper-white',
@@ -414,8 +420,8 @@ app.innerHTML = `
         <button class="sidebar-nav__item sidebar-nav__item--active" type="button" id="library-nav" title="My library">
           <i data-lucide="library"></i><span>My library</span><span class="nav-count" id="nav-count">0</span>
         </button>
-        <button class="sidebar-nav__item" type="button" id="writer-nav" title="AI writing room">
-          <i data-lucide="sparkles"></i><span>AI writing room</span>
+        <button class="sidebar-nav__item" type="button" id="writer-nav" title="AI writer">
+          <i data-lucide="sparkles"></i><span>AI writer</span>
         </button>
         <button class="sidebar-nav__item sidebar-nav__add" type="button" id="upload-button" aria-label="Add a book" title="Add a book">
           <i data-lucide="plus"></i><span>Add a book</span>
@@ -513,11 +519,11 @@ app.innerHTML = `
             </section>
 
             <section class="writer-wizard-panel" data-wizard-panel="4" aria-labelledby="wizard-outline-title" hidden>
-              <h2 id="wizard-outline-title">Chapter Suggestions</h2>
-              <label class="writer-field" for="outline-revision-request">
-              <textarea id="outline-revision-request" rows="2" spellcheck="true" placeholder="Make the middle chapters build more suspense..."></textarea>
+              <h2 id="wizard-outline-title">Story Outline</h2>
+              <label class="writer-field" for="book-summary">Story summary
+                <textarea id="book-summary" rows="4" spellcheck="true" placeholder="An AI-generated summary of the story will appear here."></textarea>
               </label>
-              <button class="button button--outline outline-revise" type="button" id="revise-outline"><i data-lucide="sparkles"></i><span>Edit Chapters</span></button>
+              <button class="button button--outline outline-revise" type="button" id="revise-outline"><i data-lucide="sparkles"></i><span>Generate chapters</span></button>
               <label class="writer-field" for="chapter-outline">Chapter titles
                 <textarea id="chapter-outline" rows="8" spellcheck="true" placeholder="AI-suggested chapter titles will appear here."></textarea>
               </label>
@@ -572,13 +578,10 @@ app.innerHTML = `
                   <div class="cover-title-overlay" id="cover-title-overlay" hidden></div>
                 </div>
                 <div class="cover-card__content">
-                  <div class="cover-card__heading">
-                    <span class="cover-card__eyebrow">OPTIONAL BOOK ART</span>
-                    <p>Upload artwork or create an AI cover with your book title and author included.</p>
-                  </div>
                   <div class="cover-card__options">
                     <label class="writer-field" for="cover-art-style">Art style
                       <select id="cover-art-style">
+                        <option value="random">Random</option>
                         <option value="photographic">Photography</option>
                         <option value="illustrated">Illustration</option>
                         <option value="watercolor">Watercolor</option>
@@ -596,6 +599,7 @@ app.innerHTML = `
                     <label class="writer-field" for="cover-mood">Mood
                       <select id="cover-mood">
                         <option value="">Let AI choose</option>
+                        <option value="random">Random</option>
                         <option value="serene">Serene</option>
                         <option value="whimsical">Whimsical</option>
                         <option value="mysterious">Mysterious</option>
@@ -619,11 +623,10 @@ app.innerHTML = `
                       <input id="cover-input" class="cover-card__file" type="file" accept="image/png,image/jpeg" aria-label="Upload a PNG or JPEG cover image" />
                     </label>
                     <button class="button button--primary" type="button" id="generate-cover"><span>Generate</span></button>
-                    <button class="button button--primary" type="button" id="keep-cover" hidden><i data-lucide="check"></i><span>Keep</span></button>
-                    <button class="button button--outline" type="button" id="undo-cover" hidden><i data-lucide="rotate-ccw"></i><span>Undo</span></button>
+                    <button class="button button--primary" type="button" id="keep-cover" aria-label="Keep generated cover" title="Keep generated cover" hidden><i data-lucide="check"></i><span>Keep</span></button>
+                    <button class="button button--outline" type="button" id="undo-cover" aria-label="Undo generated cover" title="Undo generated cover" hidden><i data-lucide="rotate-ccw"></i><span>Undo</span></button>
                   </div>
                   <p class="cover-card__title-warning" id="cover-title-warning" hidden>The generated cover title or author no longer matches. Regenerate the cover before saving.</p>
-                  <p class="cover-card__note">PNG or JPEG · AI covers use two image generations with your OpenRouter key; provider charges may apply for each.</p>
                 </div>
               </div>
             </section>
@@ -1637,7 +1640,7 @@ function updateWriterControls() {
   $('#draft-stats').textContent = state.writer.chapters.length
     ? `Chapter ${state.writer.currentChapter + 1}: ${currentChapterWords.toLocaleString()} words · Total: ${words.toLocaleString()} words`
     : state.writer.outline.length ? `${state.writer.outline.length} AI-suggested chapters` : 'Your book idea will guide the chapter suggestions.'
-  $('#revise-outline').disabled = busy || !$('#outline-revision-request').value.trim() || !parseOutline($('#chapter-outline').value).length
+  $('#revise-outline').disabled = busy || !$('#book-summary').value.trim()
   const stopChapterGeneration = busy && Boolean(state.writer.chapterGenerationController)
   $('#generate-chapter').hidden = stopChapterGeneration
   $('#generate-chapter').disabled = busy || state.writer.stage !== 'chapters' || !activeChapter
@@ -1677,9 +1680,9 @@ function updateWriterControls() {
   $('#book-title').disabled = writerSaveInProgress
   $('#book-author').disabled = writerSaveInProgress
   $('#book-topic').disabled = writerSaveInProgress
+  $('#book-summary').disabled = writerSaveInProgress
   $('#page-count').disabled = writerSaveInProgress
   $('#chapter-outline').disabled = writerSaveInProgress
-  $('#outline-revision-request').disabled = writerSaveInProgress
   $('#manuscript-editor').contentEditable = String(!busy && state.writer.stage === 'chapters')
   $('#chapter-prompt').readOnly = busy || state.writer.stage !== 'chapters'
   $('#chapter-workflow').hidden = state.writer.stage !== 'chapters'
@@ -1865,8 +1868,8 @@ function writerDraftHasContent() {
     || $('#book-title').value.trim()
     || $('#book-author').value.trim()
     || $('#book-topic').value.trim()
+    || $('#book-summary').value.trim()
     || $('#chapter-outline').value.trim()
-    || $('#outline-revision-request').value.trim()
     || state.writer.chapters.some((chapter) => chapter.content.trim()
       || chapter.images?.length
       || String(chapter.prompt || '').trim()),
@@ -1910,9 +1913,9 @@ function createWriterDraftRecord() {
     },
     fields: {
       topic: $('#book-topic').value,
+      summary: $('#book-summary').value,
       pageCount: Number($('#page-count').value),
       chapterOutline: $('#chapter-outline').value,
-      outlineRevisionRequest: $('#outline-revision-request').value,
       bookTitle: $('#book-title').value,
       bookAuthor: $('#book-author').value,
       coverArtStyle: $('#cover-art-style').value,
@@ -2018,11 +2021,11 @@ function resumeWriterDraft(draft) {
 
   const pageCount = Number(fields.pageCount)
   $('#book-topic').value = String(fields.topic || '')
+  $('#book-summary').value = String(fields.summary || '')
   $('#page-count').value = String(isValidPageCount(pageCount) ? pageCount : 8)
   $('#chapter-outline').value = typeof fields.chapterOutline === 'string'
     ? fields.chapterOutline
     : state.writer.outline.map((title, index) => `${index + 1}. ${title}`).join('\n')
-  $('#outline-revision-request').value = String(fields.outlineRevisionRequest || '')
   $('#book-title').value = String(fields.bookTitle || '')
   $('#book-author').value = String(fields.bookAuthor || '')
   const savedCoverArtStyle = String(fields.coverArtStyle || '')
@@ -2051,9 +2054,11 @@ function resumeWriterDraft(draft) {
 function setWriterBusy(busy, mode = '') {
   state.writer.busy = busy
   updateWriterControls()
-  $('#revise-outline').querySelector('span').textContent = busy && mode === 'outline-revision' ? 'Working...' : 'Edit Chapters'
+  $('#revise-outline').querySelector('span').textContent = busy && mode === 'outline-revision'
+    ? 'Working...'
+    : 'Generate chapters'
   $('#generate-cover').querySelector('span').textContent = busy && mode === 'cover-background'
-    ? 'Generating background...'
+    ? 'Creating cover...'
     : busy && mode === 'cover-title'
       ? 'Adding title...'
       : 'Generate'
@@ -2072,6 +2077,30 @@ function parseOutline(text) {
     .filter((line) => line && !/^title\s*:/i.test(line))
     .map((line) => stripChapterPrefix(line).replace(/^[#`*_\s]+|[#`*_\s]+$/g, '').trim())
     .filter(Boolean)
+}
+
+function parseGeneratedOutline(text) {
+  const lines = String(text).split(/\r?\n/)
+  const title = String(text).match(/^title\s*:\s*(.+)$/im)?.[1]?.trim() || ''
+  const summaryIndex = lines.findIndex((line) => /^\s*summary\s*:/i.test(line))
+  const chaptersHeaderIndex = lines.findIndex((line) => /^\s*chapters?\s*:?\s*$/i.test(line))
+  const firstNumberedChapterIndex = summaryIndex < 0
+    ? -1
+    : lines.findIndex((line, index) => index > summaryIndex && chapterPrefixPattern.test(line))
+  const summaryEndIndex = chaptersHeaderIndex > summaryIndex
+    ? chaptersHeaderIndex
+    : firstNumberedChapterIndex >= 0 ? firstNumberedChapterIndex : lines.length
+  const summary = summaryIndex < 0
+    ? ''
+    : [
+      lines[summaryIndex].replace(/^\s*summary\s*:\s*/i, ''),
+      ...lines.slice(summaryIndex + 1, summaryEndIndex),
+    ].join(' ').trim()
+  const chapterStartIndex = chaptersHeaderIndex >= 0
+    ? chaptersHeaderIndex + 1
+    : firstNumberedChapterIndex >= 0 ? firstNumberedChapterIndex : 0
+  const titles = parseOutline(lines.slice(chapterStartIndex).join('\n'))
+  return { title, summary, titles }
 }
 
 function normalizeChapterOutlineInput(editor) {
@@ -2434,9 +2463,9 @@ async function loadLibraryBookIntoWriter(recordId) {
     $('#cover-art-style').value = 'photographic'
     $('#cover-mood').value = ''
     $('#book-topic').value = `Preserve the existing story, characters, setting, and voice of "${title}". Revise the selected chapter using its existing text as the source.`
+    $('#book-summary').value = ''
     $('#page-count').value = String(Math.max(1, Math.ceil(wordCount / 200)))
     $('#chapter-outline').value = chapters.map((chapter, index) => `${index + 1}. ${chapter.title}`).join('\n')
-    $('#outline-revision-request').value = ''
     state.writer.outlinePrompt = outlinePromptSignature()
     state.writer.wizardStep = 5
     if (record.coverOriginal?.data && record.coverOriginal.mediaType) {
@@ -2669,8 +2698,14 @@ async function generateWriterCover() {
   }
 
   const chapterTitles = state.writer.chapters.map((chapter) => chapter.title).filter(Boolean).join('; ')
-  const artStyle = coverArtStyles[$('#cover-art-style').value] || coverArtStyles.photographic
-  const mood = coverMoods[$('#cover-mood').value]
+  const selectedArtStyle = $('#cover-art-style').value
+  const artStyle = selectedArtStyle === 'random'
+    ? chooseRandomOption(coverArtStyles)
+    : coverArtStyles[selectedArtStyle] || coverArtStyles.photographic
+  const selectedMood = $('#cover-mood').value
+  const mood = selectedMood === 'random'
+    ? chooseRandomOption(coverMoods)
+    : coverMoods[selectedMood]
   const variation = chooseCoverDesignVariation()
   const prompt = `Create an original, polished ${artStyle} front-cover image for a book titled "${title}"${author ? ` by ${author}` : ''}. Use this book idea as visual inspiration: ${topic || chapterTitles || title}. ${mood ? `Convey a ${mood} mood. ` : ''}${chapterTitles ? `Chapter themes: ${chapterTitles}. ` : ''}Give this generation a distinct visual approach: ${variation.composition}. Use a ${variation.palette} palette. Make it a striking portrait composition with a clear focal subject that remains legible as a small thumbnail. No text, lettering, typography, logos, borders, or book mockups.`
 
@@ -2736,12 +2771,14 @@ function writerMessages(kind, {
   continuity = '',
 } = {}) {
   const topic = $('#book-topic').value.trim()
+  const storySummary = $('#book-summary').value.trim()
   const pages = Number($('#page-count').value)
   const system = 'You are a thoughtful, skilled book author. Follow the requested format exactly. Do not add commentary about the task.'
   const chapter = state.writer.chapters[state.writer.currentChapter]
   const outline = state.writer.chapters.map((item, index) => `${index + 1}. ${item.title}`).join('\n')
   const chapterPrompt = kind === 'chapter' ? getCurrentChapterPrompt(chapter).trim() : ''
   const chapterPromptInstruction = chapterPrompt ? `Chapter prompt:\n${chapterPrompt}\n\n` : ''
+  const chapterSummaryInstruction = storySummary ? `Approved story summary:\n${storySummary}\n\n` : ''
   const existingDraft = kind === 'chapter'
     ? typeof requestedDraft === 'string' ? requestedDraft : chapter?.content.trim() || ''
     : ''
@@ -2753,22 +2790,21 @@ function writerMessages(kind, {
     .map((item) => `## ${item.title}\n${item.content}`)
     .join('\n\n').slice(-chapterPriorContextCharacterLimit)
   const continuityContext = continuity
-    ? `Immediately preceding revised prose for continuity:\n${continuity}\n\n`
+    ? `Previously written prose immediately before this section (continuity context only). It is already part of the chapter: do not repeat, recap, paraphrase, reintroduce, or include it in your response. Continue immediately after its ending.\n${continuity}\n\n`
     : ''
   const segmentInstruction = Number.isInteger(chunkCount) && chunkCount > 1
     ? existingDraft.trim()
       ? `This is part ${chunkIndex + 1} of ${chunkCount} of the existing chapter. Revise the entire supplied section, preserving its events and details. Do not summarize, omit, or skip any of its content, and keep its length similar. It is only one section of the chapter, so do not add a new introduction or conclusion. `
-      : `Write part ${chunkIndex + 1} of ${chunkCount} of this chapter. Continue smoothly from the preceding prose without repeating it. Do not add a new introduction, and do not conclude the chapter until the final part. `
+      : `Write part ${chunkIndex + 1} of ${chunkCount} of this chapter. For part 1, begin the chapter naturally; for later parts, continue from the exact point where the preceding prose ends without repeating or recapping previous events, details, or wording. Do not add a new introduction after part 1, and do not conclude the chapter until the final part. `
     : ''
   const targetChapterCount = Math.max(1, Math.ceil(pages / 10))
-  const currentSuggestions = parseOutline($('#chapter-outline').value)
   const instruction = kind === 'outline'
-    ? `Suggest a coherent sequence of chapters tailored to this book idea, not a generic outline:\n${topic}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Bias toward one chapter per 2,000 words (about one chapter per 10 pages), so target around ${targetChapterCount} chapters. Return a suggested title as "Title: ..." on the first line, followed by about ${targetChapterCount} chapter titles, one per line, numbered. Do not default to eight chapters unless that is close to the target, and adjust the target only when the book's pacing clearly calls for it. Do not include descriptions or prose.`
+    ? `Suggest a coherent sequence of chapters tailored to this book idea, not a generic outline:\n${topic}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Bias toward one chapter per 2,000 words (about one chapter per 10 pages), so target around ${targetChapterCount} chapters. Return exactly this format: a suggested title as "Title: ..." on the first line; a concise 3-5 sentence synopsis of the full book as "Summary: ..." on the next line, including its main character, central conflict, stakes, and intended story arc; then "Chapters:" followed by about ${targetChapterCount} chapter titles, one per line, numbered. Do not default to eight chapters unless that is close to the target, and adjust the target only when the book's pacing clearly calls for it. Do not include chapter descriptions or prose outside the summary.`
     : kind === 'outline-revision'
-      ? `Revise these chapter suggestions to follow the request while staying true to the book idea:\n${topic}\n\nCurrent chapter suggestions:\n${currentSuggestions.map((title, index) => `${index + 1}. ${title}`).join('\n')}\n\nRequested changes:\n${$('#outline-revision-request').value.trim()}\n\nKeep the existing number of chapters unless the request suggests otherwise. Return only the revised chapter titles, one per line, numbered. Do not include a book title, descriptions, or prose.`
+      ? `Use this story summary as the source for a coherent sequence of chapter titles:\n${storySummary}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Target around ${targetChapterCount} chapters, adjusting only when the story's pacing clearly calls for it. Return only the chapter titles, one per line, numbered. Do not include a book title, summary, descriptions, or prose.`
       : existingDraft
-        ? `Revise only the existing prose for Chapter ${state.writer.currentChapter + 1}, "${chapter.title}", applying the chapter prompt while using the book idea and approved chapter plan. Preserve the established characters, plot, setting, and voice unless the prompt explicitly requests a change.\n\nThe book is about:\n${topic}\n\n${chapterPromptInstruction}Approved chapter plan:\n${outline}\n\n${priorChapters ? `Previously written chapters for continuity:\n${priorChapters}\n\n` : ''}${continuityContext}${segmentInstruction}Existing chapter draft:\n${existingDraft}\n\nTarget about ${targetWords} words unless the chapter prompt requests a different length. Return only the revised prose. Do not repeat the chapter title or add notes.`
-        : `Write only the prose for Chapter ${state.writer.currentChapter + 1}, "${chapter.title}". The book is about:\n${topic}\n\n${chapterPromptInstruction}Approved chapter plan:\n${outline}\n\n${priorChapters ? `Previously written chapters for continuity:\n${priorChapters}\n\n` : ''}${continuityContext}${segmentInstruction}Target about ${targetWords} words. Do not repeat the chapter title or add notes.`
+        ? `Revise only the existing prose for Chapter ${state.writer.currentChapter + 1}, "${chapter.title}", applying the chapter prompt while using the book idea and approved chapter plan. Preserve the established characters, plot, setting, and voice unless the prompt explicitly requests a change.\n\nThe book is about:\n${topic}\n\n${chapterSummaryInstruction}${chapterPromptInstruction}Approved chapter plan:\n${outline}\n\n${priorChapters ? `Previously written chapters for continuity:\n${priorChapters}\n\n` : ''}${continuityContext}${segmentInstruction}Existing chapter draft:\n${existingDraft}\n\nTarget about ${targetWords} words unless the chapter prompt requests a different length. Return only the revised prose. Do not repeat the chapter title or add notes.`
+        : `Write only the prose for Chapter ${state.writer.currentChapter + 1}, "${chapter.title}". The book is about:\n${topic}\n\n${chapterSummaryInstruction}${chapterPromptInstruction}Approved chapter plan:\n${outline}\n\n${priorChapters ? `Previously written chapters for continuity:\n${priorChapters}\n\n` : ''}${continuityContext}${segmentInstruction}Target about ${targetWords} words. Do not repeat the chapter title or add notes.`
   return [
     { role: 'system', content: system },
     { role: 'user', content: instruction },
@@ -2802,11 +2838,13 @@ async function requestDraft(kind) {
       maxTokens: 1000,
       onUpdate: updateWriterControls,
     })
-    const titles = parseOutline(result)
+    const { title, summary, titles } = parseGeneratedOutline(result)
     if (!titles.length) throw new Error('No chapter suggestions came back. Try again.')
+    if (!summary) throw new Error('No story summary came back. Try again.')
     state.writer.outline = titles
     state.writer.outlinePrompt = outlinePromptSignature()
-    state.writer.suggestedTitle = result.match(/^title\s*:\s*(.+)$/im)?.[1]?.trim() || ''
+    state.writer.suggestedTitle = title
+    $('#book-summary').value = summary
     $('#chapter-outline').value = titles.map((title, index) => `${index + 1}. ${title}`).join('\n')
     if (state.writer.suggestedTitle) $('#book-title').value = state.writer.suggestedTitle
     else if (!$('#book-title').value.trim()) $('#book-title').value = topic.slice(0, 72)
@@ -2897,7 +2935,7 @@ async function requestChapterDrafts() {
             targetWords: segmentWordCount,
             chunkIndex,
             chunkCount,
-            continuity: revisedSegments.join('\n\n').slice(-3000),
+            continuity: revisedSegments.join('\n\n').slice(-chapterContinuationContextCharacterLimit),
           }),
           maxTokens: Math.min(10000, Math.max(700, segmentWordCount * 2)),
           continueOnLength: true,
@@ -2962,26 +3000,20 @@ function stopChapterGeneration() {
 }
 
 async function reviseOutline() {
-  const request = $('#outline-revision-request').value.trim()
   const apiKey = $('#openrouter-key').value.trim()
   const model = $('#openrouter-model').value
-  const topic = $('#book-topic').value.trim()
+  const summary = $('#book-summary').value.trim()
   const pages = Number($('#page-count').value)
   const editor = $('#chapter-outline')
   const previous = editor.value
 
-  if (!request) {
-    setWriterStatus('Describe how you want the chapter suggestions changed.', 'error')
-    $('#outline-revision-request').focus()
-    return
-  }
-  if (!apiKey || !model || !topic || !isValidPageCount(pages)) {
-    setWriterStatus('Check your AI connection and book prompt before revising the suggestions.', 'error')
+  if (!apiKey || !model || !summary || !isValidPageCount(pages)) {
+    setWriterStatus('Check your AI connection, story summary, and page count before generating chapter suggestions.', 'error')
     return
   }
 
   setWriterBusy(true, 'outline-revision')
-  setWriterStatus('Revising the chapter suggestions...')
+  setWriterStatus('Generating chapter suggestions from your story summary...')
   try {
     const result = await streamOpenRouter({
       apiKey,
@@ -2995,16 +3027,15 @@ async function reviseOutline() {
       },
     })
     const titles = parseOutline(result)
-    if (!titles.length) throw new Error('No revised chapter suggestions came back. Try again.')
+    if (!titles.length) throw new Error('No chapter suggestions came back. Try again.')
     state.writer.outline = titles
     state.writer.outlinePrompt = outlinePromptSignature()
     editor.value = titles.map((title, index) => `${index + 1}. ${title}`).join('\n')
-    $('#outline-revision-request').value = ''
     scheduleWriterAutosave()
-    setWriterStatus(`AI revised the chapter suggestions. You can edit the titles before drafting.`)
+    setWriterStatus('AI generated chapter suggestions from your story summary. You can edit the titles before drafting.')
   } catch (error) {
     editor.value = previous
-    setWriterStatus(error.message || 'The chapter suggestions could not be revised.', 'error')
+    setWriterStatus(error.message || 'The chapter suggestions could not be generated.', 'error')
   } finally {
     setWriterBusy(false)
   }
@@ -3020,9 +3051,9 @@ function resetWriterWorkflow() {
 
   $('#writer-library-book').value = ''
   $('#book-topic').value = ''
+  $('#book-summary').value = ''
   $('#page-count').value = '8'
   $('#chapter-outline').value = ''
-  $('#outline-revision-request').value = ''
   $('#book-title').value = ''
   $('#book-author').value = ''
   $('#cover-art-style').value = 'photographic'
@@ -5171,9 +5202,10 @@ function renderToc(items, book, pageOffsets = null, depth = 0) {
   $('#chapter-list').innerHTML = flattened.map((item) => {
     const section = item.href ? book.spine.get(item.href) : null
     const offset = section ? pageOffsets?.[section.index] : null
+    const sectionIndex = section ? ` data-section-index="${section.index}"` : ''
     const page = Number.isInteger(offset) && offset >= 0 ? offset + 1 : null
     const pageLabel = page === null ? '—' : `Page ${page}`
-    return `<button class="chapter-link" type="button" data-href="${escapeHtml(item.href)}" style="--depth:${item.level}"><span class="chapter-link__title">${escapeHtml(item.label || 'Untitled chapter')}</span><small class="chapter-link__page">${pageLabel}</small></button>`
+    return `<button class="chapter-link" type="button" data-href="${escapeHtml(item.href)}"${sectionIndex} style="--depth:${item.level}"><span class="chapter-link__title">${escapeHtml(item.label || 'Untitled chapter')}</span><small class="chapter-link__page">${pageLabel}</small></button>`
   }).join('') || '<p class="toc-empty">No chapter list in this book.</p>'
 }
 
@@ -5395,6 +5427,13 @@ function updateReadingPosition(location) {
     if (chapter.index > sectionIndex) break
     currentChapter = chapter
   }
+  $('#chapter-list').querySelectorAll('.chapter-link').forEach((link) => {
+    const isCurrentChapter = Boolean(currentChapter)
+      && Number(link.dataset.sectionIndex) === currentChapter.index
+    link.classList.toggle('chapter-link--current', isCurrentChapter)
+    if (isCurrentChapter) link.setAttribute('aria-current', 'location')
+    else link.removeAttribute('aria-current')
+  })
   $('#chapter-name-label').textContent = currentChapter?.title
     || location.start.href?.split('#')[0]?.split('/').pop()?.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
     || 'Reading'
@@ -5843,7 +5882,7 @@ const refreshWriterPrompt = () => {
     const matches = state.writer.outlinePrompt === outlinePromptSignature()
     setWriterStatus(matches
       ? 'Chapter suggestions match your current prompt and AI model.'
-      : 'Your prompt or AI model changed. Regenerate chapter suggestions before continuing.')
+      : 'Your prompt or AI model changed. Generate chapters before continuing.')
   }
   updateWriterControls()
   scheduleWriterAutosave()
@@ -5859,7 +5898,7 @@ $('#openrouter-model').addEventListener('change', () => {
 })
 $('#book-topic').addEventListener('input', refreshWriterPrompt)
 $('#page-count').addEventListener('input', refreshWriterPrompt)
-$('#outline-revision-request').addEventListener('input', () => {
+$('#book-summary').addEventListener('input', () => {
   updateWriterControls()
   scheduleWriterAutosave()
 })
