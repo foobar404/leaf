@@ -111,39 +111,52 @@ const readerFonts = {
   tahoma: 'Tahoma, Geneva, sans-serif',
   openSans: '"Open Sans", "Segoe UI", sans-serif',
 }
+const lightReaderThemes = [
+  ['paper-white', '#FAF9F6', '#242424'],
+  ['warm-gray', '#E7E2DC', '#2D2925'],
+  ['blush-linen', '#F7E5E0', '#402C2D'],
+  ['apricot-cream', '#F8E0CC', '#3B2E25'],
+  ['oat-milk', '#EEE4D3', '#302C27'],
+  ['vintage-sepia', '#EAD8B5', '#382B1E'],
+  ['warm-ivory', '#FFF8E7', '#2E281F'],
+  ['olive-mist', '#E9EBD8', '#333724'],
+  ['cornflower', '#E3E9F7', '#2D3349'],
+  ['mauve-wash', '#F2E4EB', '#3D2D38'],
+]
+const darkReaderThemes = [
+  ['true-night', '#121212', '#EAE7E2'],
+  ['midnight-plum', '#332F36', '#EEEAF0'],
+  ['slate-navy', '#2B303B', '#E5EAF0'],
+  ['burgundy-night', '#33232D', '#F2E8ED'],
+  ['royal-ink', '#2E2C55', '#E8E6F5'],
+  ['wine', '#3B202B', '#F3E5EA'],
+  ['copper-night', '#3C2926', '#F0E5E2'],
+  ['cobalt-night', '#1E3154', '#E5EBF8'],
+  ['deep-forest', '#21372C', '#E7EFE6'],
+  ['iron-gray', '#25282D', '#E7EAED'],
+]
 const readerThemes = {
-  'paper-white': { background: '#FAF9F6', color: '#242424' },
-  'warm-ivory': { background: '#FFF8E7', color: '#2E281F' },
-  'classic-parchment': { background: '#F4E8D2', color: '#332B20' },
-  'vintage-sepia': { background: '#EAD8B5', color: '#382B1E' },
-  'oat-milk': { background: '#EEE4D3', color: '#302C27' },
-  'cloud-gray': { background: '#F1F3F5', color: '#262A30' },
-  'warm-gray': { background: '#E7E2DC', color: '#2D2925' },
-  'peach-bloom': { background: '#FBE4D5', color: '#422B24' },
-  'rose-blush': { background: '#F6E1E7', color: '#3D2930' },
-  'lavender-mist': { background: '#EEE7F8', color: '#2F2940' },
-  'powder-blue': { background: '#E6F1F8', color: '#22313B' },
-  'mint-leaf': { background: '#E3F2E8', color: '#23342B' },
-  'sage-garden': { background: '#DEE8DC', color: '#283328' },
-  'sunset-gradient': { background: '#F1D9D1', color: '#382D35', backgroundGradient: 'linear-gradient(135deg, #F6DED0 0%, #F0C8B8 48%, #D9C8E8 100%)' },
-  'ocean-gradient': { background: '#DCE9EC', color: '#26373B', backgroundGradient: 'linear-gradient(135deg, #DCE9EC 0%, #BBD8D7 50%, #B9C9E5 100%)' },
-  'meadow-gradient': { background: '#E4EBD9', color: '#2D382D', backgroundGradient: 'linear-gradient(135deg, #EEF0DC 0%, #D2E4CE 52%, #B9D9D0 100%)' },
-  'aurora-gradient': { background: '#26313E', color: '#F0EDF1', dark: true, backgroundGradient: 'linear-gradient(135deg, #1C2D40 0%, #31535B 52%, #54344F 100%)' },
-  'blush-gradient': { background: '#F4DDE4', color: '#3D2835', backgroundGradient: 'linear-gradient(135deg, #FCE8EC 0%, #EDC2D5 52%, #D7C7F3 100%)' },
-  'citrus-gradient': { background: '#F4E5B6', color: '#3B3320', backgroundGradient: 'linear-gradient(135deg, #FFF1BD 0%, #F3CF8B 48%, #C6DEBD 100%)' },
-  'rosewood-gradient': { background: '#EAD8CC', color: '#392B2B', backgroundGradient: 'linear-gradient(135deg, #F3E2D4 0%, #D6B2A2 48%, #8D879D 100%)' },
-  'glacier-gradient': { background: '#DCEBF2', color: '#26343D', backgroundGradient: 'linear-gradient(135deg, #EAF5F8 0%, #B4D9E5 50%, #C8C1E2 100%)' },
-  [aiStoryReaderTheme]: { background: '#F4EBD9', color: '#342D22', aiStory: true },
-  'lemon-cream': { background: '#FAF3CE', color: '#38311B' },
-  'terracotta-paper': { background: '#F2DDD3', color: '#462D25' },
-  'soft-charcoal': { background: '#1E2024', color: '#E9E6DF', dark: true },
-  'true-night': { background: '#121212', color: '#EAE7E2', dark: true },
-  'midnight-navy': { background: '#27313E', color: '#ECEFF4', dark: true },
-  'forest-night': { background: '#2C332B', color: '#E8EBE4', dark: true },
-  'midnight-plum': { background: '#332F36', color: '#EEEAF0', dark: true },
-  'deep-ocean': { background: '#283435', color: '#E5ECEB', dark: true },
-  'storm-slate': { background: '#353F4E', color: '#EFF3F8', dark: true },
-  'burgundy-night': { background: '#33232D', color: '#F2E8ED', dark: true },
+  ...Object.fromEntries(darkReaderThemes.map(([id, background, color]) => [id, { background, color, dark: true }])),
+  ...Object.fromEntries(lightReaderThemes.map(([id, background, color]) => [id, { background, color }])),
+}
+const readerThemeNameOverrides = {
+  'paper-white': 'Paper White',
+  'warm-ivory': 'Warm Ivory',
+  'vintage-sepia': 'Vintage Sepia',
+  'oat-milk': 'Oat Milk',
+  'warm-gray': 'Warm Gray',
+  'true-night': 'True Night',
+  'midnight-plum': 'Smoke Plum',
+  'burgundy-night': 'Burgundy Night',
+}
+function readerThemeOptionsMarkup(dark) {
+  return Object.entries(readerThemes)
+    .filter(([, theme]) => Boolean(theme.dark) === dark && !theme.aiStory)
+    .map(([id, theme]) => {
+      const name = readerThemeNameOverrides[id] || id.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' ')
+      return `<button class="reader-theme-option" type="button" data-reader-theme="${id}" aria-label="${name}" style="--reader-theme-background:${theme.background}" aria-pressed="${id === 'paper-white'}"><span class="reader-theme-option__swatch"></span></button>`
+    })
+    .join('')
 }
 const coverArtStyles = {
   photographic: 'photographic',
@@ -159,6 +172,12 @@ const coverArtStyles = {
   geometric: 'geometric vector illustration',
   inkWash: 'expressive ink-wash painting',
 }
+const coverImageModels = [
+  { id: 'black-forest-labs/flux-3-image-klein', name: 'FLUX 3 Image Klein' },
+  { id: 'openai/gpt-image-2.5-sunburst-20260908', name: 'GPT Image 2.5 Sunburst' },
+  { id: 'qwen/qwen-image-2.1-turbo', name: 'Qwen Image 2.1 Turbo' },
+]
+const defaultCoverImageModel = coverImageModels[0].id
 const legacyCoverArtStyleAliases = {
   linocut: 'digitalPainting',
   collage: 'digitalPainting',
@@ -185,52 +204,42 @@ const coverDesignVariations = [
   {
     composition: 'a close-up symbolic object with dramatic cropped framing',
     palette: 'deep jewel tones with one luminous accent',
-    typography: 'a refined high-contrast serif title with a small author credit',
   },
   {
     composition: 'a tiny lone figure against a vast atmospheric landscape',
     palette: 'misty cool blues and quiet silver highlights',
-    typography: 'an airy modern sans-serif title with generous spacing',
   },
   {
     composition: 'a layered double-exposure portrait with scenery inside the silhouette',
     palette: 'muted earth tones with a warm copper accent',
-    typography: 'an elegant editorial serif title placed in clear negative space',
   },
   {
     composition: 'an overhead still life of meaningful objects from the story',
     palette: 'rich botanical greens, parchment, and restrained gold',
-    typography: 'a compact uppercase title with understated author lettering',
   },
   {
     composition: 'a sweeping diagonal arrangement that suggests motion and discovery',
     palette: 'vivid complementary colors with bold light-dark contrast',
-    typography: 'a confident condensed display title with a discreet author line',
   },
   {
     composition: 'a split scene contrasting two places or emotional states',
     palette: 'a deliberate split between warm amber and cool indigo',
-    typography: 'an asymmetric title block aligned to one side of the composition',
   },
   {
     composition: 'a monumental silhouette surrounded by intricate tiny details',
     palette: 'near-black shadows with vivid jewel-like highlights',
-    typography: 'a dramatic classic serif title with a quiet author credit',
   },
   {
     composition: 'a luminous doorway or window framing an unexpected world',
     palette: 'soft twilight violet, rose, and pale gold',
-    typography: 'a graceful literary serif title with a modest author line',
   },
   {
     composition: 'an intimate character portrait with an unusual point of view',
     palette: 'restrained neutrals with one saturated focal color',
-    typography: 'a clean contemporary title treatment with balanced spacing',
   },
   {
     composition: 'an asymmetrical collage of overlapping foreground layers',
     palette: 'a tactile mix of faded ink, cream, and bright vermilion',
-    typography: 'a distinctive hand-cut inspired title with clearly printed lettering',
   },
 ]
 let previousCoverDesignVariation = null
@@ -248,19 +257,19 @@ function chooseRandomOption(options) {
 }
 const legacyReaderThemeAliases = {
   paper: 'paper-white',
-  light: 'cloud-gray',
-  warm: 'soft-charcoal',
+  light: 'paper-white',
+  warm: 'true-night',
   sage: 'midnight-plum',
-  night: 'soft-charcoal',
+  night: 'true-night',
   dark: 'true-night',
   rose: 'midnight-plum',
-  sky: 'midnight-navy',
+  sky: 'cobalt-night',
   lavender: 'midnight-plum',
   slate: 'warm-gray',
   mint: 'oat-milk',
-  lemon: 'lemon-cream',
-  berry: 'rose-blush',
-  coral: 'terracotta-paper',
+  lemon: 'warm-ivory',
+  berry: 'mauve-wash',
+  coral: 'apricot-cream',
 }
 
 function loadReaderPreferences() {
@@ -367,6 +376,8 @@ function randomAiAuthorAlias() {
 function createWriterState() {
   return {
     busy: false,
+    aiCost: 0,
+    aiCostIncomplete: false,
     draftId: null,
     savedBookId: null,
     loadedBookId: null,
@@ -402,6 +413,23 @@ const state = {
   query: '',
   writer: createWriterState(),
 }
+
+function updateWriterAiCost() {
+  const cost = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 6,
+  }).format(state.writer.aiCost)
+  $('#writer-ai-cost').textContent = `AI spend: ${cost}${state.writer.aiCostIncomplete ? ' (partial; some usage costs unavailable)' : ''}`
+}
+
+function recordWriterAiCost(cost) {
+  if (typeof cost === 'number' && Number.isFinite(cost) && cost >= 0) state.writer.aiCost += cost
+  else state.writer.aiCostIncomplete = true
+  updateWriterAiCost()
+  scheduleWriterAutosave()
+}
+
 let pendingReadingProgress = null
 let pendingReadingProgressWrite = Promise.resolve()
 let readingSessionWrite = Promise.resolve()
@@ -465,16 +493,12 @@ app.innerHTML = `
                 <p class="writer-help">Saved locally in this browser and sent directly to OpenRouter. Avoid saving it on shared devices.</p>
                 <label class="writer-field" for="openrouter-model">Model
                   <select id="openrouter-model" required>
-                    <option value="deepseek/deepseek-v4.1-flash">1 · DeepSeek V4.1 Flash</option>
-                    <option value="stepfun/step-5-preview">2 · Step 5 Preview</option>
-                    <option value="z-ai/glm-5.3-flash">3 · GLM 5.3 Flash</option>
-                    <option value="xiaomi/mimo-v2.6-flash">4 · MiMo-V2.6-Flash</option>
-                    <option value="tencent/hy4-preview">5 · Hy4 Preview</option>
-                    <option value="nvidia/nemotron-3-ultra-550b-a55b:free">6 · Nemotron 3 Ultra (free)</option>
-                    <option value="openai/gpt-6-luna">7 · GPT-6 Luna</option>
-                    <option value="anthropic/claude-opus-5.5">8 · Claude Opus 5.5</option>
-                    <option value="deepseek/deepseek-v4-flash-0731">9 · DeepSeek V4 Flash</option>
-                    <option value="z-ai/glm-5.3">10 · GLM 5.3</option>
+                    <option value="google/gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                    <option value="google/gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+                    <option value="deepseek/deepseek-v4.1-flash-1017">DeepSeek V4.1 Flash 1017</option>
+                    <option value="openai/gpt-6-luna">GPT-6 Luna</option>
+                    <option value="meta/muse-ember">Muse Ember</option>
+                    <option value="anthropic/claude-haiku-5.5">Claude Haiku 5.5</option>
                   </select>
                 </label>
               </div>
@@ -507,11 +531,17 @@ app.innerHTML = `
 
             <section class="writer-wizard-panel" data-wizard-panel="3" aria-labelledby="wizard-prompt-title" hidden>
               <h2 id="wizard-prompt-title">What would you like to read?</h2>
-              <p class="writer-panel-copy">Describe the book you have in mind. The AI will use it to shape the chapter suggestions.</p>
               <div class="writer-wizard-fields">
                 <label class="writer-field" for="book-topic">Book idea
-                  <textarea id="book-topic" rows="5" placeholder="A botanist inherits a greenhouse that grows memories..." required></textarea>
+                  <textarea id="book-topic" rows="5" placeholder="Describe the book's subject, premise, or main idea..." required></textarea>
                 </label>
+                <fieldset class="writer-book-type">
+                  <legend>Book type</legend>
+                  <div class="writer-book-type__options">
+                    <label class="writer-book-type__option"><input id="book-type-fiction" type="radio" name="book-type" value="fiction" checked /><span>Fiction</span></label>
+                    <label class="writer-book-type__option"><input id="book-type-nonfiction" type="radio" name="book-type" value="nonfiction" /><span>Nonfiction</span></label>
+                  </div>
+                </fieldset>
                 <label class="writer-field" for="page-count">Pages
                   <input id="page-count" type="number" min="1" value="8" required />
                 </label>
@@ -519,9 +549,9 @@ app.innerHTML = `
             </section>
 
             <section class="writer-wizard-panel" data-wizard-panel="4" aria-labelledby="wizard-outline-title" hidden>
-              <h2 id="wizard-outline-title">Story Outline</h2>
-              <label class="writer-field" for="book-summary">Story summary
-                <textarea id="book-summary" rows="4" spellcheck="true" placeholder="An AI-generated summary of the story will appear here."></textarea>
+              <h2 id="wizard-outline-title">Book Outline</h2>
+              <label class="writer-field" for="book-summary">Book summary
+                <textarea id="book-summary" rows="4" spellcheck="true" placeholder="An AI-generated overview of the book will appear here."></textarea>
               </label>
               <button class="button button--outline outline-revise" type="button" id="revise-outline"><i data-lucide="sparkles"></i><span>Generate chapters</span></button>
               <label class="writer-field" for="chapter-outline">Chapter titles
@@ -575,48 +605,62 @@ app.innerHTML = `
                     <small>Portrait works best</small>
                   </div>
                   <img id="cover-preview" alt="Custom book cover preview" hidden />
-                  <div class="cover-title-overlay" id="cover-title-overlay" hidden></div>
                 </div>
                 <div class="cover-card__content">
-                  <div class="cover-card__options">
-                    <label class="writer-field" for="cover-art-style">Art style
-                      <select id="cover-art-style">
-                        <option value="random">Random</option>
-                        <option value="photographic">Photography</option>
-                        <option value="illustrated">Illustration</option>
-                        <option value="watercolor">Watercolor</option>
-                        <option value="minimalist">Minimalist</option>
-                        <option value="oilPainting">Oil painting</option>
-                        <option value="digitalPainting">Digital painting</option>
-                        <option value="threeDimensional">3D illustration</option>
-                        <option value="artDeco">Art Deco</option>
-                        <option value="graphicNovel">Graphic novel</option>
-                        <option value="surrealist">Surrealist</option>
-                        <option value="geometric">Geometric</option>
-                        <option value="inkWash">Ink wash</option>
+                    <label class="writer-field" for="cover-image-model">Image model
+                      <select id="cover-image-model">
+                        ${coverImageModels.map(({ id, name }) => `<option value="${id}">${name}</option>`).join('')}
                       </select>
                     </label>
-                    <label class="writer-field" for="cover-mood">Mood
-                      <select id="cover-mood">
-                        <option value="">Let AI choose</option>
-                        <option value="random">Random</option>
-                        <option value="serene">Serene</option>
-                        <option value="whimsical">Whimsical</option>
-                        <option value="mysterious">Mysterious</option>
-                        <option value="dramatic">Dramatic</option>
-                        <option value="hopeful">Hopeful</option>
-                        <option value="romantic">Romantic</option>
-                        <option value="eerie">Eerie</option>
-                        <option value="adventurous">Adventurous</option>
-                        <option value="nostalgic">Nostalgic</option>
-                        <option value="melancholic">Melancholic</option>
-                        <option value="cozy">Cozy</option>
-                        <option value="dreamlike">Dreamlike</option>
-                        <option value="triumphant">Triumphant</option>
-                        <option value="suspenseful">Suspenseful</option>
-                      </select>
-                    </label>
-                  </div>
+                  <details class="cover-card__advanced">
+                    <summary>Advanced</summary>
+                    <div class="cover-card__options">
+                      <label class="writer-field" for="cover-art-style">Art style
+                        <select id="cover-art-style">
+                          <option value="random" selected>Random</option>
+                          <option value="photographic">Photography</option>
+                          <option value="illustrated">Illustration</option>
+                          <option value="watercolor">Watercolor</option>
+                          <option value="minimalist">Minimalist</option>
+                          <option value="oilPainting">Oil painting</option>
+                          <option value="digitalPainting">Digital painting</option>
+                          <option value="threeDimensional">3D illustration</option>
+                          <option value="artDeco">Art Deco</option>
+                          <option value="graphicNovel">Graphic novel</option>
+                          <option value="surrealist">Surrealist</option>
+                          <option value="geometric">Geometric</option>
+                          <option value="inkWash">Ink wash</option>
+                        </select>
+                      </label>
+                      <label class="writer-field" for="cover-mood">Mood
+                        <select id="cover-mood">
+                          <option value="">Let AI choose</option>
+                          <option value="random" selected>Random</option>
+                          <option value="serene">Serene</option>
+                          <option value="whimsical">Whimsical</option>
+                          <option value="mysterious">Mysterious</option>
+                          <option value="dramatic">Dramatic</option>
+                          <option value="hopeful">Hopeful</option>
+                          <option value="romantic">Romantic</option>
+                          <option value="eerie">Eerie</option>
+                          <option value="adventurous">Adventurous</option>
+                          <option value="nostalgic">Nostalgic</option>
+                          <option value="melancholic">Melancholic</option>
+                          <option value="cozy">Cozy</option>
+                          <option value="dreamlike">Dreamlike</option>
+                          <option value="triumphant">Triumphant</option>
+                          <option value="suspenseful">Suspenseful</option>
+                        </select>
+                      </label>
+                      <label class="writer-field" for="cover-title-placement">Title placement
+                        <select id="cover-title-placement">
+                          <option value="top">Top</option>
+                          <option value="center">Center</option>
+                          <option value="bottom" selected>Bottom</option>
+                        </select>
+                      </label>
+                    </div>
+                  </details>
                   <div class="cover-card__actions">
                     <label class="button button--outline cover-card__upload" for="cover-input">
                       <i data-lucide="upload"></i><span>Upload</span>
@@ -626,7 +670,7 @@ app.innerHTML = `
                     <button class="button button--primary" type="button" id="keep-cover" aria-label="Keep generated cover" title="Keep generated cover" hidden><i data-lucide="check"></i><span>Keep</span></button>
                     <button class="button button--outline" type="button" id="undo-cover" aria-label="Undo generated cover" title="Undo generated cover" hidden><i data-lucide="rotate-ccw"></i><span>Undo</span></button>
                   </div>
-                  <p class="cover-card__title-warning" id="cover-title-warning" hidden>The generated cover title or author no longer matches. Regenerate the cover before saving.</p>
+                  <p class="cover-card__title-warning" id="cover-title-warning" hidden>The AI cover text or placement no longer matches. Regenerate the cover before saving.</p>
                 </div>
               </div>
             </section>
@@ -639,6 +683,7 @@ app.innerHTML = `
                 <button class="button button--primary writer-save" type="button" id="save-draft" disabled><span>Save</span></button>
               </div>
             </div>
+            <footer class="writer-ai-cost" id="writer-ai-cost" aria-live="polite" title="OpenRouter-reported usage charges for this draft.">AI spend: $0.00</footer>
           </div>
         </div>
       </section>
@@ -721,39 +766,8 @@ app.innerHTML = `
           <div class="reader-settings__appearance">
           <label class="reader-setting reader-highlight-color-setting" for="reader-highlight-color"><span>Highlight color</span><input id="reader-highlight-color" type="color" value="#f4d78f" /></label>
           <fieldset class="reader-theme-picker"><legend>Page theme</legend><div class="reader-theme-options">
-            <div class="reader-theme-category"><span class="reader-theme-category__label">Light</span><div class="reader-theme-category-options">
-              <button class="reader-theme-option" type="button" data-reader-theme="paper-white" style="--reader-theme-background:#FAF9F6" aria-pressed="true"><span class="reader-theme-option__swatch"></span><span>Paper White</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="warm-ivory" style="--reader-theme-background:#FFF8E7" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Warm Ivory</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="classic-parchment" style="--reader-theme-background:#F4E8D2" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Classic Parchment</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="cloud-gray" style="--reader-theme-background:#F1F3F5" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Cloud Gray</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="peach-bloom" style="--reader-theme-background:#FBE4D5" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Peach Bloom</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="sage-garden" style="--reader-theme-background:#DEE8DC" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Sage Garden</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="vintage-sepia" style="--reader-theme-background:#EAD8B5" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Vintage Sepia</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="powder-blue" style="--reader-theme-background:#E6F1F8" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Powder Blue</span></button>
-            </div></div>
-            <div class="reader-theme-category"><span class="reader-theme-category__label">Dark</span><div class="reader-theme-category-options">
-              <button class="reader-theme-option" type="button" data-reader-theme="soft-charcoal" style="--reader-theme-background:#1E2024" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Soft Charcoal</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="true-night" style="--reader-theme-background:#121212" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>True Night</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="midnight-navy" style="--reader-theme-background:#27313E" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Ink Blue</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="forest-night" style="--reader-theme-background:#2C332B" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Olive Charcoal</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="midnight-plum" style="--reader-theme-background:#332F36" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Smoke Plum</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="deep-ocean" style="--reader-theme-background:#283435" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Deep Teal</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="storm-slate" style="--reader-theme-background:#353F4E" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Storm Slate</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="burgundy-night" style="--reader-theme-background:#33232D" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Burgundy Night</span></button>
-            </div></div>
-            <div class="reader-theme-category"><span class="reader-theme-category__label">Gradient</span><div class="reader-theme-category-options">
-              <button class="reader-theme-option" type="button" data-reader-theme="sunset-gradient" style="--reader-theme-background:#F1D9D1" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Sunset</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="ocean-gradient" style="--reader-theme-background:#DCE9EC" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Ocean</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="meadow-gradient" style="--reader-theme-background:#E4EBD9" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Meadow</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="aurora-gradient" style="--reader-theme-background:#26313E" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Aurora</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="blush-gradient" style="--reader-theme-background:#F4DDE4" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Blush</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="citrus-gradient" style="--reader-theme-background:#F4E5B6" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Citrus</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="rosewood-gradient" style="--reader-theme-background:#EAD8CC" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Rosewood</span></button>
-              <button class="reader-theme-option" type="button" data-reader-theme="glacier-gradient" style="--reader-theme-background:#DCEBF2" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>Glacier</span></button>
-            </div></div>
-            <div class="reader-theme-category"><span class="reader-theme-category__label">AI story background</span><div class="reader-theme-category-options">
-              <button class="reader-theme-option" type="button" data-reader-theme="${aiStoryReaderTheme}" style="--reader-theme-background:#F4EBD9" aria-pressed="false"><span class="reader-theme-option__swatch"></span><span>AI Story</span></button>
-            </div><p class="reader-theme-note">Uses your OpenRouter key and text from the next 10 pages to generate an image. Provider charges may apply.</p></div>
+            <div class="reader-theme-category"><div class="reader-theme-category-options">${readerThemeOptionsMarkup(false)}</div></div>
+            <div class="reader-theme-category"><div class="reader-theme-category-options">${readerThemeOptionsMarkup(true)}</div></div>
           </div></fieldset>
             <label class="reader-setting" id="reader-ai-background-opacity-setting" for="reader-ai-background-opacity" hidden><span>AI background opacity <output id="reader-ai-background-opacity-value">30%</output></span><input id="reader-ai-background-opacity" type="range" min="0" max="100" step="5" value="30" /></label>
             <label class="reader-setting" id="reader-ai-background-mode-setting" for="reader-ai-background-mode" hidden><span>AI background mode</span><select id="reader-ai-background-mode"><option value="light">Light</option><option value="dark">Dark</option></select></label>
@@ -1464,7 +1478,7 @@ async function readEpubChapters(data) {
         headingFound: Boolean(heading),
         headingExcluded: Boolean(heading
           && normalizeEpubText(heading.textContent).toLocaleLowerCase()
-            === (normalizeEpubText(navigationTitle) || normalizeEpubText(heading.textContent)).toLocaleLowerCase()),
+          === (normalizeEpubText(navigationTitle) || normalizeEpubText(heading.textContent)).toLocaleLowerCase()),
         extractedTextChars: chapter?.content.length || 0,
         imageCount: chapter?.images.length || 0,
       })
@@ -1581,7 +1595,11 @@ function showWriter() {
 }
 
 function outlinePromptSignature() {
-  return JSON.stringify([$('#book-topic').value.trim(), Number($('#page-count').value), $('#openrouter-model').value])
+  return JSON.stringify([$('#book-topic').value.trim(), selectedBookType(), Number($('#page-count').value), $('#openrouter-model').value])
+}
+
+function selectedBookType() {
+  return $('input[name="book-type"]:checked').value
 }
 
 function isValidPageCount(pageCount) {
@@ -1655,13 +1673,13 @@ function updateWriterControls() {
   $('#chapter-prompt-current').disabled = busy
   $('#chapter-prompt-all').disabled = busy
   $('#cover-art-style').disabled = busy
+  $('#cover-image-model').disabled = busy
   $('#cover-mood').disabled = busy
+  $('#cover-title-placement').disabled = busy
   const displayedCover = state.writer.coverCandidate || state.writer.cover
   const author = $('#book-author').value.trim()
-  const coverAuthor = author || (displayedCover?.source === 'ai-titled' ? displayedCover.generatedAuthor || '' : '')
-  const coverTextMismatch = displayedCover?.source === 'ai-titled'
-    && (displayedCover.generatedTitle !== title
-      || (typeof displayedCover.generatedAuthor === 'string' && displayedCover.generatedAuthor !== coverAuthor))
+  const coverAuthor = author || displayedCover?.generatedAuthor || ''
+  const coverTextMismatch = aiCoverTextMismatch(displayedCover, title, coverAuthor, $('#cover-title-placement').value)
   $('#cover-title-warning').hidden = !coverTextMismatch
   const canSaveBook = !busy
     && state.writer.chapters.some((chapter) => chapter.content.trim() || chapter.images?.length)
@@ -1680,6 +1698,8 @@ function updateWriterControls() {
   $('#book-title').disabled = writerSaveInProgress
   $('#book-author').disabled = writerSaveInProgress
   $('#book-topic').disabled = writerSaveInProgress
+  $('#book-type-fiction').disabled = writerSaveInProgress
+  $('#book-type-nonfiction').disabled = writerSaveInProgress
   $('#book-summary').disabled = writerSaveInProgress
   $('#page-count').disabled = writerSaveInProgress
   $('#chapter-outline').disabled = writerSaveInProgress
@@ -1693,6 +1713,7 @@ function updateWriterControls() {
   const selectedDraft = selectedWriterItem.startsWith('draft:')
   $('#delete-writer-draft').hidden = !selectedDraft
   $('#delete-writer-draft').disabled = busy && selectedWriterItem === `draft:${state.writer.draftId}`
+  updateWriterAiCost()
   renderWriterStep()
 }
 
@@ -1899,6 +1920,8 @@ function createWriterDraftRecord() {
     writer: {
       savedBookId: state.writer.savedBookId,
       loadedBookId: state.writer.loadedBookId,
+      aiCost: state.writer.aiCost,
+      aiCostIncomplete: state.writer.aiCostIncomplete,
       stage: state.writer.stage,
       wizardVersion: 3,
       wizardStep: state.writer.wizardStep,
@@ -1913,13 +1936,16 @@ function createWriterDraftRecord() {
     },
     fields: {
       topic: $('#book-topic').value,
+      bookType: selectedBookType(),
       summary: $('#book-summary').value,
       pageCount: Number($('#page-count').value),
       chapterOutline: $('#chapter-outline').value,
       bookTitle: $('#book-title').value,
       bookAuthor: $('#book-author').value,
+      coverImageModel: $('#cover-image-model').value,
       coverArtStyle: $('#cover-art-style').value,
       coverMood: $('#cover-mood').value,
+      coverTitlePlacement: $('#cover-title-placement').value,
     },
   }
 }
@@ -2007,6 +2033,8 @@ function resumeWriterDraft(draft) {
     draftId: draft.id,
     savedBookId: state.books.some((book) => book.id === savedWriter.savedBookId) ? savedWriter.savedBookId : null,
     loadedBookId: savedWriter.loadedBookId || null,
+    aiCost: Number.isFinite(savedWriter.aiCost) && savedWriter.aiCost >= 0 ? savedWriter.aiCost : 0,
+    aiCostIncomplete: savedWriter.aiCostIncomplete === true,
     stage: savedWriter.stage === 'chapters' && chapters.length ? 'chapters' : 'outline',
     wizardStep: chapters.length || wizardStep < 5 ? wizardStep : 4,
     outline: Array.isArray(savedWriter.outline) ? savedWriter.outline.map((title) => String(title)) : [],
@@ -2021,6 +2049,8 @@ function resumeWriterDraft(draft) {
 
   const pageCount = Number(fields.pageCount)
   $('#book-topic').value = String(fields.topic || '')
+  $('#book-type-fiction').checked = fields.bookType !== 'nonfiction'
+  $('#book-type-nonfiction').checked = fields.bookType === 'nonfiction'
   $('#book-summary').value = String(fields.summary || '')
   $('#page-count').value = String(isValidPageCount(pageCount) ? pageCount : 8)
   $('#chapter-outline').value = typeof fields.chapterOutline === 'string'
@@ -2028,11 +2058,18 @@ function resumeWriterDraft(draft) {
     : state.writer.outline.map((title, index) => `${index + 1}. ${title}`).join('\n')
   $('#book-title').value = String(fields.bookTitle || '')
   $('#book-author').value = String(fields.bookAuthor || '')
+  const savedCoverImageModel = String(fields.coverImageModel || '')
+  $('#cover-image-model').value = coverImageModels.some(({ id }) => id === savedCoverImageModel)
+    ? savedCoverImageModel
+    : defaultCoverImageModel
   const savedCoverArtStyle = String(fields.coverArtStyle || '')
   const coverArtStyle = legacyCoverArtStyleAliases[savedCoverArtStyle] || savedCoverArtStyle
   const coverMood = String(fields.coverMood || '')
-  $('#cover-art-style').value = Object.hasOwn(coverArtStyles, coverArtStyle) ? coverArtStyle : 'photographic'
-  $('#cover-mood').value = Object.hasOwn(coverMoods, coverMood) ? coverMood : ''
+  $('#cover-art-style').value = coverArtStyle === 'random' || Object.hasOwn(coverArtStyles, coverArtStyle) ? coverArtStyle : 'random'
+  $('#cover-mood').value = coverMood === 'random' || Object.hasOwn(coverMoods, coverMood) ? coverMood : 'random'
+  $('#cover-title-placement').value = ['top', 'center', 'bottom'].includes(fields.coverTitlePlacement)
+    ? fields.coverTitlePlacement
+    : 'bottom'
   $('#cover-input').value = ''
 
   if (state.writer.cover?.data && state.writer.cover.mediaType) {
@@ -2460,8 +2497,10 @@ async function loadLibraryBookIntoWriter(recordId) {
     state.writer.suggestedTitle = title
     $('#book-title').value = title
     $('#book-author').value = author
-    $('#cover-art-style').value = 'photographic'
-    $('#cover-mood').value = ''
+    $('#cover-image-model').value = defaultCoverImageModel
+    $('#cover-art-style').value = 'random'
+    $('#cover-mood').value = 'random'
+    $('#cover-title-placement').value = 'bottom'
     $('#book-topic').value = `Preserve the existing story, characters, setting, and voice of "${title}". Revise the selected chapter using its existing text as the source.`
     $('#book-summary').value = ''
     $('#page-count').value = String(Math.max(1, Math.ceil(wordCount / 200)))
@@ -2470,12 +2509,16 @@ async function loadLibraryBookIntoWriter(recordId) {
     state.writer.wizardStep = 5
     if (record.coverOriginal?.data && record.coverOriginal.mediaType) {
       const source = record.coverOriginal.generatedTitle ? 'ai-titled' : 'ai'
+      $('#cover-title-placement').value = ['top', 'center', 'bottom'].includes(record.coverOriginal.generatedTitlePlacement)
+        ? record.coverOriginal.generatedTitlePlacement
+        : 'bottom'
       setWriterCover(
         record.coverOriginal.data,
         record.coverOriginal.mediaType,
         source,
         record.coverOriginal.generatedTitle || '',
         record.coverOriginal.generatedAuthor || '',
+        record.coverOriginal.generatedTitlePlacement || '',
       )
     } else if (cover) {
       setWriterCover(cover.data, cover.mediaType, 'existing')
@@ -2510,7 +2553,7 @@ async function selectCover(file) {
   }
 }
 
-function setWriterCover(data, mediaType, source = 'upload', generatedTitle = '', generatedAuthor = '') {
+function setWriterCover(data, mediaType, source = 'upload', generatedTitle = '', generatedAuthor = '', generatedTitlePlacement = '') {
   const coverData = data instanceof Uint8Array ? data : new Uint8Array(data)
   const previewUrl = URL.createObjectURL(new Blob([coverData], { type: mediaType }))
   discardWriterCoverCandidate()
@@ -2521,6 +2564,7 @@ function setWriterCover(data, mediaType, source = 'upload', generatedTitle = '',
     source,
     ...(generatedTitle ? { generatedTitle } : {}),
     ...(generatedAuthor ? { generatedAuthor } : {}),
+    ...(generatedTitlePlacement ? { generatedTitlePlacement } : {}),
   }
   state.writer.coverUrl = previewUrl
   renderWriterCoverPreview()
@@ -2541,10 +2585,9 @@ function renderWriterCoverPreview() {
   if (previewUrl) $('#cover-preview').src = previewUrl
   else $('#cover-preview').removeAttribute('src')
   $('#cover-placeholder').hidden = Boolean(previewUrl)
-  updateCoverTitleOverlay()
 }
 
-function setWriterCoverCandidate(data, mediaType, source = 'ai', generatedTitle = '', generatedAuthor = '') {
+function setWriterCoverCandidate(data, mediaType, source = 'ai', generatedTitle = '', generatedAuthor = '', generatedTitlePlacement = '') {
   const coverData = data instanceof Uint8Array ? data : new Uint8Array(data)
   discardWriterCoverCandidate()
   state.writer.coverCandidate = {
@@ -2553,10 +2596,18 @@ function setWriterCoverCandidate(data, mediaType, source = 'ai', generatedTitle 
     source,
     ...(generatedTitle ? { generatedTitle } : {}),
     ...(generatedAuthor ? { generatedAuthor } : {}),
+    ...(generatedTitlePlacement ? { generatedTitlePlacement } : {}),
   }
   state.writer.coverCandidateUrl = URL.createObjectURL(new Blob([coverData], { type: mediaType }))
   renderWriterCoverPreview()
   updateWriterControls()
+}
+
+function aiCoverTextMismatch(cover, title, author, titlePlacement) {
+  if (!['ai', 'ai-background', 'ai-titled'].includes(cover?.source)) return false
+  return cover.generatedTitle !== title
+    || cover.generatedAuthor !== author
+    || (typeof cover.generatedTitlePlacement === 'string' && cover.generatedTitlePlacement !== titlePlacement)
 }
 
 function keepWriterCoverCandidate() {
@@ -2579,105 +2630,12 @@ function undoWriterCoverCandidate() {
   updateWriterControls()
 }
 
-function updateCoverTitleOverlay() {
-  const overlay = $('#cover-title-overlay')
-  const title = $('#book-title').value.trim()
-  const author = $('#book-author').value.trim()
-  const cover = state.writer.coverCandidate || state.writer.cover
-  const showText = ['ai', 'ai-background'].includes(cover?.source) && Boolean(title)
-  overlay.replaceChildren()
-  if (showText) {
-    const titleElement = document.createElement('span')
-    titleElement.className = 'cover-title-overlay__title'
-    titleElement.textContent = title
-    overlay.append(titleElement)
-    if (author) {
-      const authorElement = document.createElement('span')
-      authorElement.className = 'cover-title-overlay__author'
-      authorElement.textContent = author
-      overlay.append(authorElement)
-    }
-  }
-  overlay.hidden = !showText
-}
-
-async function createTitledCover(cover, title, author) {
-  if (!['ai', 'ai-background'].includes(cover?.source) || !title.trim()) return cover
-
-  const imageUrl = URL.createObjectURL(new Blob([cover.data], { type: cover.mediaType }))
-  const image = new Image()
-  try {
-    await new Promise((resolve, reject) => {
-      image.onload = resolve
-      image.onerror = () => reject(new Error('Could not prepare the AI cover for its title.'))
-      image.src = imageUrl
-    })
-
-    const canvas = document.createElement('canvas')
-    canvas.width = image.naturalWidth
-    canvas.height = image.naturalHeight
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('Could not prepare the AI cover for its title.')
-    context.drawImage(image, 0, 0)
-
-    const titleWidth = canvas.width * 0.84
-    let fontSize = Math.max(18, Math.round(canvas.width * 0.075))
-    let lines = []
-    while (fontSize >= 14) {
-      context.font = `600 ${fontSize}px Georgia, serif`
-      lines = []
-      for (const word of title.trim().split(/\s+/)) {
-        const currentLine = lines[lines.length - 1]
-        const candidate = currentLine ? `${currentLine} ${word}` : word
-        if (currentLine && context.measureText(candidate).width > titleWidth) lines.push(word)
-        else if (currentLine) lines[lines.length - 1] = candidate
-        else lines.push(word)
-      }
-      if (lines.length * fontSize * 1.15 <= canvas.height * 0.34) break
-      fontSize -= 2
-    }
-
-    const gradient = context.createLinearGradient(0, canvas.height * 0.55, 0, canvas.height)
-    gradient.addColorStop(0, 'rgba(10, 16, 13, 0)')
-    gradient.addColorStop(0.35, 'rgba(10, 16, 13, 0.32)')
-    gradient.addColorStop(1, 'rgba(10, 16, 13, 0.82)')
-    context.fillStyle = gradient
-    context.fillRect(0, canvas.height * 0.55, canvas.width, canvas.height * 0.45)
-    context.font = `600 ${fontSize}px Georgia, serif`
-    context.textAlign = 'center'
-    context.textBaseline = 'alphabetic'
-    context.fillStyle = '#fffdf7'
-    context.shadowColor = 'rgba(0, 0, 0, 0.45)'
-    context.shadowBlur = fontSize * 0.12
-    const lineHeight = fontSize * 1.15
-    const firstLineY = canvas.height * (author.trim() ? 0.88 : 0.92) - (lines.length - 1) * lineHeight
-    lines.forEach((line, index) => {
-      context.fillText(line, canvas.width / 2, firstLineY + index * lineHeight, titleWidth)
-    })
-    if (author.trim()) {
-      const authorFontSize = Math.max(12, Math.round(canvas.width * 0.035))
-      context.font = `500 ${authorFontSize}px Georgia, serif`
-      context.fillText(author.trim(), canvas.width / 2, canvas.height * 0.96, titleWidth)
-    }
-
-    const output = await new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob)
-        else reject(new Error('Could not export the titled AI cover.'))
-      }, 'image/png')
-    })
-    return { data: new Uint8Array(await output.arrayBuffer()), mediaType: 'image/png' }
-  } finally {
-    URL.revokeObjectURL(imageUrl)
-  }
-}
-
 async function generateWriterCover() {
   const apiKey = $('#openrouter-key').value.trim()
   const title = $('#book-title').value.trim()
   const authorField = $('#book-author')
   const author = authorField.value.trim()
-    || (state.writer.cover?.source === 'ai-titled' ? state.writer.cover.generatedAuthor : '')
+    || state.writer.cover?.generatedAuthor
     || (state.writer.loadedBookId ? 'Leaf reader' : randomAiAuthorAlias())
   const topic = $('#book-topic').value.trim()
   if (!apiKey) {
@@ -2693,7 +2651,6 @@ async function generateWriterCover() {
   if (!authorField.value.trim()) {
     authorField.value = author
     updateWriterControls()
-    updateCoverTitleOverlay()
     scheduleWriterAutosave()
   }
 
@@ -2706,28 +2663,23 @@ async function generateWriterCover() {
   const mood = selectedMood === 'random'
     ? chooseRandomOption(coverMoods)
     : coverMoods[selectedMood]
+  const model = $('#cover-image-model').value
+  const titlePlacement = $('#cover-title-placement').value
   const variation = chooseCoverDesignVariation()
-  const prompt = `Create an original, polished ${artStyle} front-cover image for a book titled "${title}"${author ? ` by ${author}` : ''}. Use this book idea as visual inspiration: ${topic || chapterTitles || title}. ${mood ? `Convey a ${mood} mood. ` : ''}${chapterTitles ? `Chapter themes: ${chapterTitles}. ` : ''}Give this generation a distinct visual approach: ${variation.composition}. Use a ${variation.palette} palette. Make it a striking portrait composition with a clear focal subject that remains legible as a small thumbnail. No text, lettering, typography, logos, borders, or book mockups.`
+  const prompt = `Create original, polished ${artStyle} artwork for a portrait book cover. Use these book themes as visual inspiration: ${topic || chapterTitles || "the book's themes"}. ${mood ? `Convey a ${mood} mood. ` : ''}${chapterTitles ? `Chapter themes: ${chapterTitles}. ` : ''}Give this generation a distinct visual approach: ${variation.composition}. Use a ${variation.palette} palette. Make it a striking portrait composition with a clear focal subject that remains legible as a small thumbnail. Include the exact book title "${title}" once and the exact author name "${author}" once. Place the title near the ${titlePlacement} of the cover and the author name directly beneath it. Keep both clearly legible, correctly spelled, and unaltered. Do not duplicate either, or add any other text, lettering, logos, watermarks, borders, or book mockups.`
 
   setWriterBusy(true, 'cover-background')
   let background
   try {
-    background = await generateOpenRouterImage({ apiKey, prompt })
-    setWriterBusy(true, 'cover-title')
-    const titlePrompt = `Use the provided reference image as the background for a portrait book cover. Preserve its artwork, composition, subjects, and color palette. Use this typography direction: ${variation.typography}. Add a polished, clearly legible title with this exact text: ${JSON.stringify(title)}. Spell it exactly. Add the author name as smaller, clearly legible text below the title with this exact text: ${JSON.stringify(author)}. Spell it exactly. Place both lines where they do not obscure the focal subject. Do not add any other text, logos, or watermarks.`
-    const cover = await generateOpenRouterImage({
-      apiKey,
-      prompt: titlePrompt,
-      inputReferences: [background.dataUrl],
-    })
-    setWriterCoverCandidate(cover.data, cover.mediaType, 'ai-titled', title, author)
+    background = await generateOpenRouterImage({ apiKey, model, prompt, onUsage: recordWriterAiCost })
+    setWriterCoverCandidate(background.data, background.mediaType, 'ai-background', title, author, titlePlacement)
     showToast('AI cover preview ready. Keep it or undo to restore the current cover.')
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not generate an AI cover.'
     if (background) {
-      console.error('Could not generate the AI cover title layer.', error)
-      setWriterCoverCandidate(background.data, background.mediaType, 'ai-background')
-      setWriterStatus(`The title layer could not be generated. The background preview is available to keep or undo. ${message}`, 'error')
+      console.error('Could not prepare the AI cover preview.', error)
+      setWriterCoverCandidate(background.data, background.mediaType, 'ai-background', title, author, titlePlacement)
+      setWriterStatus(`The cover preview could not be prepared. The background is available to keep or undo. ${message}`, 'error')
     } else {
       console.error('Could not generate the AI cover background.', error)
       setWriterStatus(message, 'error')
@@ -2771,14 +2723,15 @@ function writerMessages(kind, {
   continuity = '',
 } = {}) {
   const topic = $('#book-topic').value.trim()
-  const storySummary = $('#book-summary').value.trim()
+  const bookSummary = $('#book-summary').value.trim()
+  const bookType = selectedBookType()
   const pages = Number($('#page-count').value)
   const system = 'You are a thoughtful, skilled book author. Follow the requested format exactly. Do not add commentary about the task.'
   const chapter = state.writer.chapters[state.writer.currentChapter]
   const outline = state.writer.chapters.map((item, index) => `${index + 1}. ${item.title}`).join('\n')
   const chapterPrompt = kind === 'chapter' ? getCurrentChapterPrompt(chapter).trim() : ''
   const chapterPromptInstruction = chapterPrompt ? `Chapter prompt:\n${chapterPrompt}\n\n` : ''
-  const chapterSummaryInstruction = storySummary ? `Approved story summary:\n${storySummary}\n\n` : ''
+  const chapterSummaryInstruction = bookSummary ? `Approved book summary:\n${bookSummary}\n\n` : ''
   const existingDraft = kind === 'chapter'
     ? typeof requestedDraft === 'string' ? requestedDraft : chapter?.content.trim() || ''
     : ''
@@ -2798,10 +2751,13 @@ function writerMessages(kind, {
       : `Write part ${chunkIndex + 1} of ${chunkCount} of this chapter. For part 1, begin the chapter naturally; for later parts, continue from the exact point where the preceding prose ends without repeating or recapping previous events, details, or wording. Do not add a new introduction after part 1, and do not conclude the chapter until the final part. `
     : ''
   const targetChapterCount = Math.max(1, Math.ceil(pages / 10))
+  const summaryGuidance = bookType === 'fiction'
+    ? 'Keep the synopsis grounded in the supplied idea. Establish the premise and relevant setting, identify the central character or characters and their goals where applicable, explain the main conflict or driving tension and who or what is at stake, and describe how the major developments build toward the intended resolution. Make the narrative arc specific to this premise; do not force a single hero, villain, or closed ending, or invent unrelated subplots.'
+    : 'Keep the overview grounded in the supplied idea and do not invent facts, statistics, sources, or claims. State the subject and central question or thesis, intended audience and scope where clear, key themes or concepts and how the chapters will build on them, why the subject matters, and what readers should understand or be able to do by the end. Treat stakes as real-world significance and implications, not fictional conflict; do not invent characters, plot, or a narrative arc.'
   const instruction = kind === 'outline'
-    ? `Suggest a coherent sequence of chapters tailored to this book idea, not a generic outline:\n${topic}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Bias toward one chapter per 2,000 words (about one chapter per 10 pages), so target around ${targetChapterCount} chapters. Return exactly this format: a suggested title as "Title: ..." on the first line; a concise 3-5 sentence synopsis of the full book as "Summary: ..." on the next line, including its main character, central conflict, stakes, and intended story arc; then "Chapters:" followed by about ${targetChapterCount} chapter titles, one per line, numbered. Do not default to eight chapters unless that is close to the target, and adjust the target only when the book's pacing clearly calls for it. Do not include chapter descriptions or prose outside the summary.`
+    ? `Suggest a coherent sequence of chapters tailored to this ${bookType === 'fiction' ? 'fiction' : 'nonfiction'} book idea, not a generic outline:\n${topic}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Bias toward one chapter per 2,000 words (about one chapter per 10 pages), so target around ${targetChapterCount} chapters. Return exactly this format: a suggested title as "Title: ..." on the first line; a detailed 3-5 sentence ${bookType === 'fiction' ? 'synopsis' : 'overview'} of the full book as "Summary: ..." on the next line; then "Chapters:" followed by about ${targetChapterCount} chapter titles, one per line, numbered. ${summaryGuidance} Do not default to eight chapters unless that is close to the target, and adjust the target only when the book's pacing clearly calls for it. Do not include chapter descriptions or prose outside the summary.`
     : kind === 'outline-revision'
-      ? `Use this story summary as the source for a coherent sequence of chapter titles:\n${storySummary}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Target around ${targetChapterCount} chapters, adjusting only when the story's pacing clearly calls for it. Return only the chapter titles, one per line, numbered. Do not include a book title, summary, descriptions, or prose.`
+      ? `Use this summary as the source for a coherent sequence of chapter titles for this ${bookType === 'fiction' ? 'fiction' : 'nonfiction'} book:\n${bookSummary}\n\nAim for about ${pages} reading pages, at roughly 200 words per page. Target around ${targetChapterCount} chapters, adjusting only when the book's pacing clearly calls for it. Return only the chapter titles, one per line, numbered. Do not include a book title, summary, descriptions, or prose.`
       : existingDraft
         ? `Revise only the existing prose for Chapter ${state.writer.currentChapter + 1}, "${chapter.title}", applying the chapter prompt while using the book idea and approved chapter plan. Preserve the established characters, plot, setting, and voice unless the prompt explicitly requests a change.\n\nThe book is about:\n${topic}\n\n${chapterSummaryInstruction}${chapterPromptInstruction}Approved chapter plan:\n${outline}\n\n${priorChapters ? `Previously written chapters for continuity:\n${priorChapters}\n\n` : ''}${continuityContext}${segmentInstruction}Existing chapter draft:\n${existingDraft}\n\nTarget about ${targetWords} words unless the chapter prompt requests a different length. Return only the revised prose. Do not repeat the chapter title or add notes.`
         : `Write only the prose for Chapter ${state.writer.currentChapter + 1}, "${chapter.title}". The book is about:\n${topic}\n\n${chapterSummaryInstruction}${chapterPromptInstruction}Approved chapter plan:\n${outline}\n\n${priorChapters ? `Previously written chapters for continuity:\n${priorChapters}\n\n` : ''}${continuityContext}${segmentInstruction}Target about ${targetWords} words. Do not repeat the chapter title or add notes.`
@@ -2836,6 +2792,7 @@ async function requestDraft(kind) {
       model,
       messages: writerMessages('outline'),
       maxTokens: 1000,
+      onUsage: recordWriterAiCost,
       onUpdate: updateWriterControls,
     })
     const { title, summary, titles } = parseGeneratedOutline(result)
@@ -2940,6 +2897,7 @@ async function requestChapterDrafts() {
           maxTokens: Math.min(10000, Math.max(700, segmentWordCount * 2)),
           continueOnLength: true,
           signal: chapterGenerationController?.signal,
+          onUsage: recordWriterAiCost,
           onUpdate: (text) => {
             chapter.content = [...revisedSegments, text].join('\n\n')
             renderManuscriptEditor(chapter, true)
@@ -3013,13 +2971,14 @@ async function reviseOutline() {
   }
 
   setWriterBusy(true, 'outline-revision')
-  setWriterStatus('Generating chapter suggestions from your story summary...')
+  setWriterStatus('Generating chapter suggestions from your book summary...')
   try {
     const result = await streamOpenRouter({
       apiKey,
       model,
       messages: writerMessages('outline-revision'),
       maxTokens: 1000,
+      onUsage: recordWriterAiCost,
       onUpdate: (text) => {
         editor.value = text
         updateWriterControls()
@@ -3032,7 +2991,7 @@ async function reviseOutline() {
     state.writer.outlinePrompt = outlinePromptSignature()
     editor.value = titles.map((title, index) => `${index + 1}. ${title}`).join('\n')
     scheduleWriterAutosave()
-    setWriterStatus('AI generated chapter suggestions from your story summary. You can edit the titles before drafting.')
+    setWriterStatus('AI generated chapter suggestions from your book summary. You can edit the titles before drafting.')
   } catch (error) {
     editor.value = previous
     setWriterStatus(error.message || 'The chapter suggestions could not be generated.', 'error')
@@ -3051,13 +3010,16 @@ function resetWriterWorkflow() {
 
   $('#writer-library-book').value = ''
   $('#book-topic').value = ''
+  $('#book-type-fiction').checked = true
   $('#book-summary').value = ''
   $('#page-count').value = '8'
   $('#chapter-outline').value = ''
   $('#book-title').value = ''
   $('#book-author').value = ''
-  $('#cover-art-style').value = 'photographic'
-  $('#cover-mood').value = ''
+  $('#cover-image-model').value = defaultCoverImageModel
+  $('#cover-art-style').value = 'random'
+  $('#cover-mood').value = 'random'
+  $('#cover-title-placement').value = 'bottom'
   $('#cover-input').value = ''
   $('#chapter-prompt').value = ''
   $('#chapter-prompt').hidden = false
@@ -3091,16 +3053,14 @@ async function saveWriterBook() {
 
     const authorField = $('#book-author')
     const author = authorField.value.trim()
-      || (state.writer.cover?.source === 'ai-titled' ? state.writer.cover.generatedAuthor : '')
+      || state.writer.cover?.generatedAuthor
       || (state.writer.loadedBookId ? 'Leaf reader' : randomAiAuthorAlias())
     if (!authorField.value.trim()) authorField.value = author
-    if (state.writer.cover?.source === 'ai-titled'
-      && (state.writer.cover.generatedTitle !== title
-        || (typeof state.writer.cover.generatedAuthor === 'string' && state.writer.cover.generatedAuthor !== author))) {
-      throw new Error('The AI cover title or author no longer matches the book details. Regenerate the cover before saving.')
+    if (aiCoverTextMismatch(state.writer.cover, title, author, $('#cover-title-placement').value)) {
+      throw new Error('The AI cover text or placement no longer matches. Regenerate the cover before saving.')
     }
     const id = createUuid()
-    const cover = await createTitledCover(state.writer.cover, title, author)
+    const cover = state.writer.cover
     const data = createEpub({ title, author, chapters, cover })
     const fileName = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'leaf-book'}.epub`
     const record = {
@@ -3116,10 +3076,13 @@ async function saveWriterBook() {
           coverOriginal: {
             data: state.writer.cover.data,
             mediaType: state.writer.cover.mediaType,
-            ...(state.writer.cover.source === 'ai-titled'
+            ...(state.writer.cover.generatedTitle
               ? {
                 generatedTitle: state.writer.cover.generatedTitle,
                 generatedAuthor: state.writer.cover.generatedAuthor,
+                ...(state.writer.cover.generatedTitlePlacement
+                  ? { generatedTitlePlacement: state.writer.cover.generatedTitlePlacement }
+                  : {}),
               }
               : {}),
           },
@@ -3240,11 +3203,16 @@ function showReaderSelectionMenu(active, cfiRange, contents) {
   const text = selection.toString().trim()
   if (!text) return
   const range = selection.getRangeAt(0)
+  const commonNode = range.commonAncestorContainer
+  const commonElement = commonNode.nodeType === 1 ? commonNode : commonNode.parentElement
+  const contextElement = commonElement?.closest('p, li, blockquote, h1, h2, h3, h4, h5, h6') || commonElement
+  const contextText = contextElement?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 1200) || text
   const frameBounds = frame.getBoundingClientRect()
   const rangeBounds = range.getBoundingClientRect()
   const nextSelection = {
     cfiRange,
     text,
+    contextText,
     frame,
     rect: {
       left: rangeBounds.left - frameBounds.left,
@@ -3444,10 +3412,23 @@ async function fetchDictionaryDefinition(word, signal) {
 }
 
 function renderDictionaryDefinition(result, definition) {
-  result.textContent = definition.text
+  const text = definition.aiGenerated ? definition.text.replace(/\*\*/g, '') : definition.text
+  const prefix = text.match(/^([^,\n]+,\s*[^:\n]+:)(\s*)/)
+  if (!prefix) {
+    result.textContent = text
+    return
+  }
+  const wordAndPartOfSpeech = document.createElement('strong')
+  wordAndPartOfSpeech.textContent = prefix[1]
+  result.replaceChildren(wordAndPartOfSpeech, document.createTextNode(`${prefix[2]}${text.slice(prefix[0].length)}`))
 }
 
 function renderDictionaryAttribution(attribution, definition) {
+  if (definition.aiGenerated) {
+    attribution.textContent = 'AI-generated with OpenRouter, using the selected passage for context.'
+    return
+  }
+
   const sourceLink = document.createElement('a')
   sourceLink.href = definition.sourceUrl
   sourceLink.target = '_blank'
@@ -3491,10 +3472,14 @@ async function lookupReaderSelection(action) {
     result.textContent = 'Select a single English word to look it up in the dictionary.'
     return
   }
-  const apiKey = action === 'translation' ? $('#openrouter-key').value.trim() : ''
-  const model = action === 'translation' ? $('#openrouter-model').value : ''
+  const apiKey = $('#openrouter-key').value.trim()
+  const model = $('#openrouter-model').value
   if (action === 'translation' && (!apiKey || !model)) {
     result.textContent = 'Add an OpenRouter API key and choose a model in AI Writer settings to use this action.'
+    return
+  }
+  if (action === 'definition' && apiKey && !model) {
+    result.textContent = 'Choose a model in AI Writer settings to use an AI definition.'
     return
   }
 
@@ -3509,7 +3494,30 @@ async function lookupReaderSelection(action) {
   try {
     let response
     if (action === 'definition') {
-      response = await fetchDictionaryDefinition(dictionaryWord, controller.signal)
+      response = apiKey
+        ? {
+          text: await streamOpenRouter({
+            apiKey,
+            model,
+            messages: [
+              {
+                role: 'system',
+                content: 'You are a concise, accurate English dictionary assistant. Use the passage to choose the intended sense. Do not invent facts or add unrelated information. Return one plain-text line in exactly this format: word, part of speech: concise definition. Do not use Markdown or asterisks.',
+              },
+              {
+                role: 'user',
+                content: `Define the selected English word as it is used in the passage. Return the word, its part of speech, and a concise definition for this context. If the context is ambiguous, say so and give the most likely meaning.\n\nWord: ${JSON.stringify(dictionaryWord)}\n\nPassage:\n${JSON.stringify(selection.contextText || selection.text)}`,
+              },
+            ],
+            maxTokens: 300,
+            signal: controller.signal,
+            onUpdate: (text) => {
+              if (state.active === active && active.selection === selection) result.textContent = text
+            },
+          }),
+          aiGenerated: true,
+        }
+        : await fetchDictionaryDefinition(dictionaryWord, controller.signal)
     } else {
       response = await streamOpenRouter({
         apiKey,
@@ -3756,7 +3764,7 @@ function openAudiobookVoiceMenu() {
   button.setAttribute('aria-expanded', 'true')
   const selectedOption = [...menu.querySelectorAll('[role="menuitemradio"]')]
     .find((option) => option.getAttribute('aria-checked') === 'true')
-  ;(selectedOption || menu.querySelector('[role="menuitemradio"]'))?.focus()
+    ; (selectedOption || menu.querySelector('[role="menuitemradio"]'))?.focus()
 }
 
 function closeAudiobookVoiceMenu(restoreFocus = false) {
@@ -5012,6 +5020,7 @@ function ensureAiStoryBackground(active, location) {
     ].join('\n\n')
     const image = await generateOpenRouterImage({
       apiKey,
+      model: defaultCoverImageModel,
       prompt,
       signal: request.controller.signal,
     })
@@ -5591,7 +5600,7 @@ function resumeReadingSession() {
 function persistReaderPreferences() {
   try {
     localStorage.setItem('leaf-reader-preferences', JSON.stringify(state.readerPreferences))
-  } catch {}
+  } catch { }
 }
 
 function applyReaderHighlightColor(active) {
@@ -5634,7 +5643,6 @@ function readerThemeBackgroundImage(colors, aiBackgroundUrl, aiBackgroundOpacity
     const overlay = `color-mix(in srgb, ${colors.background} ${themeOverlayOpacity}%, transparent)`
     return `linear-gradient(${overlay}, ${overlay}), url("${aiBackgroundUrl}")`
   }
-  if (colors.backgroundGradient) return colors.backgroundGradient
   return colors.backgroundImage ? `url("${colors.backgroundImage}")` : 'none'
 }
 
@@ -5669,8 +5677,8 @@ function applyReaderTheme() {
   const colors = readerThemeColors(preferences.theme, preferences.aiBackgroundMode)
   const aiBackgroundUrl = colors.aiStory ? state.active?.aiBackgroundUrl : null
   const backgroundImage = readerThemeBackgroundImage(colors, aiBackgroundUrl, preferences.aiBackgroundOpacity)
-  const backgroundSize = aiBackgroundUrl ? '100% 100%, cover' : colors.backgroundImage ? '320px 360px' : colors.backgroundGradient ? '100% 100%' : 'auto'
-  const backgroundRepeat = aiBackgroundUrl || colors.backgroundGradient ? 'no-repeat' : 'repeat'
+  const backgroundSize = aiBackgroundUrl ? '100% 100%, cover' : colors.backgroundImage ? '320px 360px' : 'auto'
+  const backgroundRepeat = aiBackgroundUrl || colors.backgroundImage ? 'no-repeat' : 'repeat'
   const backgroundPosition = aiBackgroundUrl ? 'center' : '0 0'
   $('#reader-font-size').value = preferences.fontSize
   $('#reader-font-size-value').textContent = `${preferences.fontSize}%`
@@ -5702,8 +5710,8 @@ function applyReaderTheme() {
   preview.style.setProperty('--reader-preview-background', colors.background)
   preview.style.setProperty('--reader-preview-color', colors.color)
   preview.style.backgroundImage = backgroundImage
-  preview.style.backgroundSize = aiBackgroundUrl ? '100% 100%, cover' : colors.backgroundImage ? '320px 360px' : colors.backgroundGradient ? '100% 100%' : ''
-  preview.style.backgroundRepeat = aiBackgroundUrl || colors.backgroundGradient ? 'no-repeat' : 'repeat'
+  preview.style.backgroundSize = aiBackgroundUrl ? '100% 100%, cover' : colors.backgroundImage ? '320px 360px' : ''
+  preview.style.backgroundRepeat = aiBackgroundUrl || colors.backgroundImage ? 'no-repeat' : 'repeat'
   previewText.style.fontFamily = selectedFontFamily
   previewText.style.fontSize = `${preferences.fontSize}%`
   previewText.style.fontWeight = String(preferences.fontWeight)
@@ -5719,7 +5727,7 @@ function applyReaderTheme() {
       ? `url("${themeImage}")`
       : theme.aiStory
         ? 'linear-gradient(135deg, #E6D3B3, #C5D0BB, #8498A6)'
-        : theme.backgroundGradient || 'none')
+        : 'none')
   })
   const shell = app.querySelector('.app-shell')
   shell.style.setProperty('--reader-app-background', colors.background)
@@ -5897,6 +5905,8 @@ $('#openrouter-model').addEventListener('change', () => {
   }
 })
 $('#book-topic').addEventListener('input', refreshWriterPrompt)
+$('#book-type-fiction').addEventListener('change', refreshWriterPrompt)
+$('#book-type-nonfiction').addEventListener('change', refreshWriterPrompt)
 $('#page-count').addEventListener('input', refreshWriterPrompt)
 $('#book-summary').addEventListener('input', () => {
   updateWriterControls()
@@ -5955,16 +5965,19 @@ $('#chapter-next').addEventListener('click', () => {
 })
 $('#book-title').addEventListener('input', () => {
   updateWriterControls()
-  updateCoverTitleOverlay()
   scheduleWriterAutosave()
 })
 $('#book-author').addEventListener('input', () => {
   updateWriterControls()
-  updateCoverTitleOverlay()
   scheduleWriterAutosave()
 })
 $('#cover-art-style').addEventListener('change', scheduleWriterAutosave)
+$('#cover-image-model').addEventListener('change', scheduleWriterAutosave)
 $('#cover-mood').addEventListener('change', scheduleWriterAutosave)
+$('#cover-title-placement').addEventListener('change', () => {
+  updateWriterControls()
+  scheduleWriterAutosave()
+})
 $('#cover-input').addEventListener('change', (event) => selectCover(event.target.files[0]))
 $('#generate-cover').addEventListener('click', generateWriterCover)
 $('#keep-cover').addEventListener('click', keepWriterCoverCandidate)
@@ -6351,12 +6364,12 @@ $('#reader-settings').addEventListener('click', (event) => {
   if (theme) setReaderPreference('theme', theme.dataset.readerTheme)
 })
 const readerScreen = $('#reader-screen')
-;['pointerdown', 'touchstart', 'click', 'keydown', 'input', 'change'].forEach((eventName) => {
-  readerScreen.addEventListener(eventName, (event) => {
-    if (event.target?.closest?.('.reader-stage')) return
-    showReaderUi()
-  }, { passive: eventName === 'touchstart' })
-})
+  ;['pointerdown', 'touchstart', 'click', 'keydown', 'input', 'change'].forEach((eventName) => {
+    readerScreen.addEventListener(eventName, (event) => {
+      if (event.target?.closest?.('.reader-stage')) return
+      showReaderUi()
+    }, { passive: eventName === 'touchstart' })
+  })
 document.addEventListener('pointerdown', (event) => {
   const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement
   if (!target) return

@@ -6,7 +6,7 @@ class OpenRouterOutputLimitError extends Error {
   }
 }
 
-export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onUpdate = () => {}, continueOnLength = false, signal }) {
+export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onUpdate = () => {}, onUsage = () => {}, continueOnLength = false, signal }) {
   let requestMessages = messages
   const completedParts = []
   let continuationCount = 0
@@ -19,6 +19,7 @@ export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onU
         messages: requestMessages,
         maxTokens,
         signal,
+        onUsage,
         onUpdate: (text) => onUpdate([...completedParts, text].join('')),
       })
       completedParts.push(result)
@@ -48,7 +49,7 @@ export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onU
   }
 }
 
-async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onUpdate, signal }) {
+async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onUpdate, onUsage, signal }) {
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -74,6 +75,7 @@ async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onU
   let manuscript = ''
   let complete = false
   let finishReason = ''
+  let usageCost = null
 
   const readLine = (line) => {
     const trimmed = line.trim()
@@ -87,6 +89,10 @@ async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onU
       event = JSON.parse(data)
     } catch {
       return false
+    }
+    const reportedCost = event.usage?.cost
+    if (typeof reportedCost === 'number' && Number.isFinite(reportedCost) && reportedCost >= 0) {
+      usageCost = reportedCost
     }
     const choice = event.choices?.[0]
     if (typeof choice?.finish_reason === 'string') finishReason = choice.finish_reason
@@ -119,6 +125,7 @@ async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onU
     reader.releaseLock()
   }
 
+  onUsage(usageCost)
   if (finishReason === 'length' || finishReason === 'max_tokens') {
     throw new OpenRouterOutputLimitError(manuscript)
   }
@@ -126,7 +133,7 @@ async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onU
   return manuscript.trim()
 }
 
-export async function generateOpenRouterImage({ apiKey, prompt, inputReferences = [], signal }) {
+export async function generateOpenRouterImage({ apiKey, model, prompt, inputReferences = [], onUsage = () => {}, signal }) {
   const response = await fetch('https://openrouter.ai/api/v1/images', {
     method: 'POST',
     headers: {
@@ -137,7 +144,7 @@ export async function generateOpenRouterImage({ apiKey, prompt, inputReferences 
     },
     signal,
     body: JSON.stringify({
-      model: 'black-forest-labs/flux-3-image-klein',
+      model,
       prompt,
       resolution: '1K',
       aspect_ratio: '2:3',
@@ -157,6 +164,9 @@ export async function generateOpenRouterImage({ apiKey, prompt, inputReferences 
   if (!response.ok) {
     throw new Error(result?.error?.message || `OpenRouter returned ${response.status}.`)
   }
+
+  const reportedCost = result?.usage?.cost
+  onUsage(typeof reportedCost === 'number' && Number.isFinite(reportedCost) && reportedCost >= 0 ? reportedCost : null)
 
   const image = result?.data?.[0]
   if (typeof image?.b64_json !== 'string' || !image.b64_json) {
