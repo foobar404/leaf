@@ -6,7 +6,7 @@ class OpenRouterOutputLimitError extends Error {
   }
 }
 
-export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onUpdate = () => {}, onUsage = () => {}, continueOnLength = false, signal }) {
+export async function streamOpenRouter({ apiKey, model, messages, maxTokens, reasoning, onUpdate = () => {}, onUsage = () => {}, continueOnLength = false, continuationPrompt = 'Continue the requested chapter prose exactly where the previous response stopped. Do not repeat or summarize any text already written. Follow the original length and style instructions, and return only the continuation.', signal }) {
   let requestMessages = messages
   const completedParts = []
   let continuationCount = 0
@@ -18,6 +18,7 @@ export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onU
         model,
         messages: requestMessages,
         maxTokens,
+        reasoning,
         signal,
         onUsage,
         onUpdate: (text) => onUpdate([...completedParts, text].join('')),
@@ -40,7 +41,7 @@ export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onU
         { role: 'assistant', content: error.partial },
         {
           role: 'user',
-          content: 'Continue the requested chapter prose exactly where the previous response stopped. Do not repeat or summarize any text already written. Follow the original length and style instructions, and return only the continuation.',
+          content: continuationPrompt,
         },
       ]
       continuationCount += 1
@@ -49,7 +50,7 @@ export async function streamOpenRouter({ apiKey, model, messages, maxTokens, onU
   }
 }
 
-async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onUpdate, onUsage, signal }) {
+async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, reasoning, onUpdate, onUsage, signal }) {
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -59,7 +60,13 @@ async function streamOpenRouterRequest({ apiKey, model, messages, maxTokens, onU
       'X-OpenRouter-Title': 'Leaf',
     },
     signal,
-    body: JSON.stringify({ model, messages, max_tokens: maxTokens, stream: true }),
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: maxTokens,
+      ...(reasoning ? { reasoning } : {}),
+      stream: true,
+    }),
   })
 
   if (!response.ok) {

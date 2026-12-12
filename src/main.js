@@ -442,7 +442,6 @@ const writerAutosaveTasks = new Set()
 app.innerHTML = `
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="sidebar__label">YOUR SPACE</div>
       <div class="mobile-page-title" id="mobile-page-title">Library</div>
       <nav class="sidebar-nav" aria-label="Main navigation">
         <button class="sidebar-nav__item sidebar-nav__item--active" type="button" id="library-nav" title="My library">
@@ -511,7 +510,7 @@ app.innerHTML = `
                 <section class="writer-start-card" aria-labelledby="create-book-title">
                   <h3 id="create-book-title">Create a new book</h3>
                   <p>Start with your idea and use AI suggestions to build a new manuscript.</p>
-                  <button class="button button--primary writer-start-action" type="button" id="create-new-book"><i data-lucide="plus"></i><span>Create new book</span></button>
+                  <button class="button button--primary writer-start-action" type="button" id="create-new-book"><i data-lucide="plus"></i><span>Create</span></button>
                 </section>
                 <section class="writer-start-card writer-library-loader" id="writer-library-loader" aria-labelledby="writer-library-loader-title">
                   <div class="writer-library-loader__copy">
@@ -522,7 +521,7 @@ app.innerHTML = `
                     <select id="writer-library-book"><option value="">Choose a book or draft...</option></select>
                   </label>
                   <div class="writer-library-loader__actions">
-                    <button class="button button--primary writer-start-action" type="button" id="load-library-book" disabled><i data-lucide="book-open"></i><span>Load into editor</span></button>
+                    <button class="button button--primary writer-start-action" type="button" id="load-library-book" disabled><i data-lucide="book-open"></i><span>Load</span></button>
                     <button class="icon-button" type="button" id="delete-writer-draft" aria-label="Delete selected draft" title="Delete selected draft" hidden><i data-lucide="trash-2"></i></button>
                   </div>
                 </section>
@@ -607,14 +606,14 @@ app.innerHTML = `
                   <img id="cover-preview" alt="Custom book cover preview" hidden />
                 </div>
                 <div class="cover-card__content">
-                    <label class="writer-field" for="cover-image-model">Image model
-                      <select id="cover-image-model">
-                        ${coverImageModels.map(({ id, name }) => `<option value="${id}">${name}</option>`).join('')}
-                      </select>
-                    </label>
                   <details class="cover-card__advanced">
                     <summary>Advanced</summary>
                     <div class="cover-card__options">
+                      <label class="writer-field" for="cover-image-model">Image model
+                        <select id="cover-image-model">
+                          ${coverImageModels.map(({ id, name }) => `<option value="${id}">${name}</option>`).join('')}
+                        </select>
+                      </label>
                       <label class="writer-field" for="cover-art-style">Art style
                         <select id="cover-art-style">
                           <option value="random" selected>Random</option>
@@ -1120,7 +1119,7 @@ function renderWriterLibraryOptions() {
   if (availableValues.includes(selectedValue)) select.value = selectedValue
   select.disabled = !availableValues.length || state.writer.busy
   button.disabled = state.writer.busy || !select.value
-  button.querySelector('span').textContent = select.value.startsWith('draft:') ? 'Resume draft' : 'Load into editor'
+  button.querySelector('span').textContent = 'Load'
   deleteButton.hidden = !select.value.startsWith('draft:')
   deleteButton.disabled = state.writer.busy && select.value === `draft:${state.writer.draftId}`
 }
@@ -1708,7 +1707,7 @@ function updateWriterControls() {
   $('#chapter-workflow').hidden = state.writer.stage !== 'chapters'
   $('#writer-library-book').disabled = busy || (!state.books.length && !state.drafts.length)
   $('#load-library-book').disabled = busy || !$('#writer-library-book').value
-  $('#load-library-book').querySelector('span').textContent = $('#writer-library-book').value.startsWith('draft:') ? 'Resume draft' : 'Load into editor'
+  $('#load-library-book').querySelector('span').textContent = 'Load'
   const selectedWriterItem = $('#writer-library-book').value
   const selectedDraft = selectedWriterItem.startsWith('draft:')
   $('#delete-writer-draft').hidden = !selectedDraft
@@ -2026,6 +2025,8 @@ function resumeWriterDraft(draft) {
     ? normalizedSavedStep
     : normalizedSavedStep === 1 ? 2 : normalizedSavedStep === 2 ? 1 : normalizedSavedStep
   const wizardStep = migratedSavedStep >= 1 && migratedSavedStep <= 6 ? migratedSavedStep : 1
+  const resumeStep = chapters.length || wizardStep < 5 ? wizardStep : 4
+  const hasBookIdea = String(fields.topic || '').trim()
   const savedChapter = Number(savedWriter.currentChapter)
 
   state.writer = {
@@ -2036,7 +2037,7 @@ function resumeWriterDraft(draft) {
     aiCost: Number.isFinite(savedWriter.aiCost) && savedWriter.aiCost >= 0 ? savedWriter.aiCost : 0,
     aiCostIncomplete: savedWriter.aiCostIncomplete === true,
     stage: savedWriter.stage === 'chapters' && chapters.length ? 'chapters' : 'outline',
-    wizardStep: chapters.length || wizardStep < 5 ? wizardStep : 4,
+    wizardStep: !chapters.length && hasBookIdea ? Math.max(3, resumeStep) : resumeStep,
     outline: Array.isArray(savedWriter.outline) ? savedWriter.outline.map((title) => String(title)) : [],
     outlinePrompt: String(savedWriter.outlinePrompt || ''),
     chapters,
@@ -2138,6 +2139,25 @@ function parseGeneratedOutline(text) {
     : firstNumberedChapterIndex >= 0 ? firstNumberedChapterIndex : 0
   const titles = parseOutline(lines.slice(chapterStartIndex).join('\n'))
   return { title, summary, titles }
+}
+
+const outlineReasoningOptions = {
+  'google/gemini-2.5-flash-lite': { max_tokens: 1024 },
+  'google/gemini-3.1-flash-lite': { effort: 'low' },
+  'deepseek/deepseek-v4.1-flash-1017': { effort: 'low' },
+  'openai/gpt-6-luna': { effort: 'low' },
+  'meta/muse-ember': { effort: 'low' },
+  'anthropic/claude-haiku-5.5': { effort: 'low' },
+}
+
+function outlineRequestTokenOptions(model, pages) {
+  const reasoning = outlineReasoningOptions[model]
+  const targetChapterCount = Math.max(1, Math.ceil(pages / 10))
+  const scaledTokenLimit = Math.min(8192, Math.max(2048, 1024 + targetChapterCount * 100))
+  return {
+    maxTokens: Math.min(65535, scaledTokenLimit * 10),
+    reasoning,
+  }
 }
 
 function normalizeChapterOutlineInput(editor) {
@@ -2791,7 +2811,9 @@ async function requestDraft(kind) {
       apiKey,
       model,
       messages: writerMessages('outline'),
-      maxTokens: 1000,
+      ...outlineRequestTokenOptions(model, pages),
+      continueOnLength: true,
+      continuationPrompt: 'Continue the requested outline exactly where the previous response stopped. Do not repeat or summarize any text already returned. Follow the original format and return only the continuation.',
       onUsage: recordWriterAiCost,
       onUpdate: updateWriterControls,
     })
@@ -2977,7 +2999,9 @@ async function reviseOutline() {
       apiKey,
       model,
       messages: writerMessages('outline-revision'),
-      maxTokens: 1000,
+      ...outlineRequestTokenOptions(model, pages),
+      continueOnLength: true,
+      continuationPrompt: 'Continue the requested outline exactly where the previous response stopped. Do not repeat or summarize any text already returned. Follow the original format and return only the continuation.',
       onUsage: recordWriterAiCost,
       onUpdate: (text) => {
         editor.value = text

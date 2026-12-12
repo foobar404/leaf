@@ -351,21 +351,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .toast--visible { opacity: 1; transform: translateY(0); }
 
 .writer-screen { min-height: 100vh; background-color: #f7f3ef; background-image: radial-gradient(#e8dfda 0.65px, transparent 0.65px); background-size: 18px 18px; }
-.writer-content { width: 100%; max-width: 1460px; min-height: 100vh; margin: 0 auto; padding: 28px clamp(22px, 4.5vw, 68px) 34px; display: flex; flex-direction: column; }
+.writer-content { width: 100%; max-width: 1460px; min-height: 100vh; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; }
 .writer-start-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .writer-start-card { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 20px; border: 1px solid #e7ddd7; border-radius: 10px; background: #fdfaf7; }
 .writer-start-card h3 { margin: 0; color: #302832; font: 600 19px/1.25 var(--serif); }
 .writer-start-card p { margin: 0; color: #7d7475; font-size: 16px; line-height: 1.5; }
-.writer-start-card > .button { align-self: flex-start; margin-top: auto; }
+.writer-start-card > .button { align-self: center; margin-top: auto; }
 .writer-start-action { width: 168px; font-size: 16px; }
 .writer-library-loader { gap: 14px; }
 .writer-library-loader__copy h3 { margin: 0; color: #302832; font: 600 19px/1.25 var(--serif); }
 .writer-library-loader__copy p { max-width: 420px; margin: 0; color: #7d7475; font-size: 16px; line-height: 1.5; }
 .writer-library-loader .writer-field { gap: 6px; }
-.writer-library-loader__actions { display: flex; align-items: center; gap: 7px; }
+.writer-library-loader__actions { display: flex; align-items: center; justify-content: center; gap: 7px; }
 .writer-library-loader__actions > .button { min-height: 40px; white-space: nowrap; }
+.writer-library-loader__actions > .writer-start-action svg { width: 16px; height: 16px; flex: 0 0 16px; }
 .writer-wizard { width: min(100%, 940px); min-height: 0; margin: 0 auto; display: flex; flex: 1 1 auto; flex-direction: column; }
-.writer-wizard-panel { min-height: 0; padding: clamp(22px, 4vw, 38px); flex: 1 1 0; overflow-y: auto; border: 1px solid #e7ddd7; border-radius: 11px; background: #fdfaf7; box-shadow: 0 8px 26px #35272b0a; scrollbar-width: thin; scrollbar-color: #d6cbc5 transparent; }
+.writer-wizard-panel { min-height: 0; padding: 20px; flex: 1 1 0; overflow-y: auto; border: 1px solid #e7ddd7; border-radius: 11px; background: #fdfaf7; box-shadow: 0 8px 26px #35272b0a; scrollbar-width: thin; scrollbar-color: #d6cbc5 transparent; }
 .writer-wizard-panel::-webkit-scrollbar { width: 5px; height: 5px; }
 .writer-wizard-panel::-webkit-scrollbar-thumb { border-width: 1px; background-color: #d6cbc5; }
 .writer-wizard-panel::-webkit-scrollbar-thumb:hover { background-color: #c5b5af; }
@@ -385,7 +386,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .writer-wizard-panel[data-wizard-panel="5"] > :not(.manuscript-editor) { flex: 0 0 auto; }
 .writer-wizard-panel[data-wizard-panel="5"] .manuscript-editor { height: auto; min-height: 175px; flex: 1 1 0; resize: none; }
 .outline-revise { margin: 10px 0 22px; }
-.writer-wizard-nav { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; }
+.writer-wizard-nav { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .writer-wizard-nav > span { color: #827b7a; font-size: 16px; }
 .writer-wizard-nav #wizard-back { background: #fdfaf7; }
 .writer-ai-cost { align-self: flex-end; margin-top: 4px; padding: 4px 2px; color: #827b7a; font-size: 12px; text-align: right; }
@@ -406,7 +407,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .writer-options input, .writer-options select { min-height: 42px; }
 .writer-manuscript { min-width: 0; }
 .manuscript-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.manuscript-heading h2 { margin: 10px 0 3px; color: #302832; font: 600 23px/1.2 var(--serif); }
+.manuscript-heading h2 { margin: 0 0 3px; color: #302832; font: 600 23px/1.2 var(--serif); }
 .manuscript-heading p { margin: 0; color: #827a7b; font-size: 16px; }
 .manuscript-actions { display: flex; align-items: center; gap: 8px; }
 .manuscript-actions .button { min-height: 40px; font-size: 16px; }
@@ -524,7 +525,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .toc-panel { position: absolute; z-index: 2; inset: 0 auto 0 0; width: min(290px, calc(100vw - 24px)); box-shadow: 8px 0 20px #34252b18; }
   .chapter-list { max-height: calc(100dvh - 165px); }
   .writer-screen { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
-  .writer-content { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); padding: 0 22px; }
+  .writer-content { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
   .writer-start-options { gap: 10px; }
   .writer-start-card { gap: 10px; padding: 16px; }
   .writer-start-card > .button { align-self: stretch; }
@@ -556,7 +557,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .reader-tools .icon-button--text { min-width: 29px; }
   .reader-tools .icon-button { height: 32px; }
   .reader-stage { padding-inline: 2px; }
-  .writer-content { padding-inline: 16px; }
   .cover-card { gap: 9px; padding: 9px; }
   .cover-card__options { grid-template-columns: minmax(0, 1fr); }
   .cover-card__actions { display: flex; flex-wrap: wrap; justify-content: center; }
@@ -577,7 +577,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .writer-content { min-height: calc(100dvh - 60px - 96px - env(safe-area-inset-bottom)); }
   .writer-wizard { min-height: 0; }
   .writer-wizard-panel { min-height: 0; overflow-y: auto; }
-  .writer-wizard-nav { position: fixed; z-index: 5; right: 0; bottom: 20px; left: 0; margin: 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: transparent; }
+  .writer-wizard-nav { position: fixed; z-index: 5; right: 0; bottom: 20px; left: 0; margin: 0; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); background: transparent; }
   .writer-wizard-nav > span { font-size: 13px; }
   .writer-save-actions { gap: 6px; }
   .writer-wizard-nav #save-draft { height: 40px; min-height: 40px; padding: 0 8px; font-size: 16px; }
